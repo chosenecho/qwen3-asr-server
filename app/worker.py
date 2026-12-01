@@ -3,14 +3,7 @@
 from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import asdict
-from app.worker_protocol import (
-    BatchRequest,
-    BatchStarted,
-    BatchResult,
-    BatchSkipped,
-    PrefetchFailed,
-)
+from dataclasses import asdict, dataclass, field
 import logging
 import os
 import queue
@@ -22,6 +15,51 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from app.alignment import has_alignable_text
 from app.audio import read_chunks_from_wav
+
+
+@dataclass(frozen=True)
+class BatchRequest:
+    batch_id: str
+    job_id: str
+    wav_path: str
+    chunks: list[dict[str, Any]]
+    language: str | None
+    context: str
+    return_timestamps: bool
+    worker_generation: int = 0
+    attempt: int = 1
+
+
+@dataclass(frozen=True)
+class BatchStarted:
+    batch_id: str
+    attempt: int
+    gpu_id: str
+    worker_generation: int
+
+
+@dataclass(frozen=True)
+class BatchResult:
+    batch_id: str
+    attempt: int
+    gpu_id: str
+    worker_generation: int
+    ok: bool
+    chunks: list[dict[str, Any]] = field(default_factory=list)
+    error: str | None = None
+
+
+@dataclass(frozen=True)
+class BatchSkipped:
+    batch_id: str
+    attempt: int
+    gpu_id: str
+    worker_generation: int
+
+
+@dataclass(frozen=True)
+class PrefetchFailed:
+    error: str
 
 # Qwen3-ForcedAligner-0.6B officially supports these 11 languages.
 ALIGNER_SUPPORTED_LANGUAGES = {

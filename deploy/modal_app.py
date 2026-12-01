@@ -374,6 +374,7 @@ class Qwen3ASRServer:
                 "MAX_CONCURRENT_DECODES": "4",
                 # Ephemeral containers cannot promise durable asynchronous jobs.
                 "ENABLE_ASYNC_TASKS": "false",
+                "MAX_SYNC_AUDIO_SEC": "3600",
                 "DATA_DIR": "/tmp/qwen3_asr_data",
                 "TEMP_DIR": "/tmp/qwen3_asr_tmp",
                 "WORKER_STARTUP_TIMEOUT_SEC": "480",

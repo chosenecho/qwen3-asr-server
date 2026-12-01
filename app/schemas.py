@@ -47,9 +47,6 @@ class TaskStatusSchema(BaseModel):
     updated_at: float
     completed_at: Optional[float] = None
     error: Optional[str] = None
-    error_code: Optional[str] = None
-    cancel_requested_at: Optional[float] = None
-    deadline_at: Optional[float] = None
     result: Optional[TranscriptionResultSchema] = None
 
 
@@ -69,13 +66,7 @@ class HealthResponseSchema(BaseModel):
     workers: List[WorkerStatusSchema]
     inflight_batches: int
     active_background_jobs: int
-    active_jobs: int = 0
-    waiting_jobs: int = 0
-    decoding_jobs: int = 0
-    reserved_temp_bytes: int = 0
-    worker_restarts: int = 0
     readiness: bool = False
-    unreclaimed_jobs: int = 0
 
 
 class OpenAIModelItem(BaseModel):

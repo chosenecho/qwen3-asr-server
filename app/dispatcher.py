@@ -26,8 +26,7 @@ import uuid
 from app.alignment import WordTimestamp, build_segments_from_chunk, merge_languages
 from app.audio import compute_chunks, warmup_silero_vad
 from app.config import Settings
-from app.worker import gpu_worker_main
-from app.worker_protocol import BatchRequest, BatchStarted, BatchResult, BatchSkipped
+from app.worker import BatchRequest, BatchResult, BatchSkipped, BatchStarted, gpu_worker_main
 
 logger = logging.getLogger("asr.dispatcher")
 
