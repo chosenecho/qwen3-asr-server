@@ -106,6 +106,8 @@ async def decode_to_wav_16k(
     src_path: Path, dst_wav_path: Path, *, timeout_sec: float = 600,
     max_duration_sec: Optional[float] = None, max_output_bytes: Optional[int] = None,
     allow_soundfile_fallback: bool = False,
+    fail_on_decode_error: bool = False,
+    local_media_only: bool = False,
 ) -> float:
     """Decode with bounded time/output; reap ffmpeg before removing its output.
 
@@ -117,8 +119,16 @@ async def decode_to_wav_16k(
     waiter = None
     try:
         if ffmpeg_bin:
-            args = [ffmpeg_bin, "-y", "-v", "error", "-threads", "2", "-i", str(src_path),
-                    "-vn", "-ac", "1", "-ar", str(SAMPLE_RATE), "-c:a", "pcm_s16le"]
+            args = [ffmpeg_bin, "-nostdin", "-y", "-v", "error"]
+            if fail_on_decode_error:
+                args.append("-xerror")
+            if local_media_only:
+                # Uploaded files must be self-contained media, never playlists or URLs.
+                args.extend(["-protocol_whitelist", "file", "-format_whitelist",
+                             "wav,flac,ogg,mp3,aac,asf,mov,mp4,m4a,3gp,3g2,mj2,matroska,webm,"
+                             "avi,flv,mpegts,mpeg,amr,aiff,ac3,eac3,ape,wavpack"])
+            args.extend(["-threads", "2", "-i", str(src_path),
+                         "-vn", "-ac", "1", "-ar", str(SAMPLE_RATE), "-c:a", "pcm_s16le"])
             if max_duration_sec is not None:
                 # Decode a detection allowance so overlong inputs fail rather than succeed truncated.
                 args.extend(["-t", str(max_duration_sec + 0.25)])
@@ -547,6 +557,7 @@ def _resolve_window_boundary(
     vad_threshold: float,
     vad_min_silence_ms: int,
     speech_timestamps_fn: Optional[Callable[[np.ndarray, int], Optional[List[Dict[str, int]]]]],
+    require_vad: bool = False,
 ) -> int:
     """Resolve optimal cut frame inside [left, left + len(seg)] via Silero VAD or energy fallback."""
     if len(seg) <= win:
@@ -565,6 +576,8 @@ def _resolve_window_boundary(
                     threshold=vad_threshold,
                     min_silence_ms=vad_min_silence_ms,
                 )
+            if ts is None and require_vad:
+                raise RuntimeError("Silero VAD is required for long audio")
             if ts is not None:
                 chosen_rel = _pick_vad_boundary_offset(
                     seg=seg,
@@ -575,6 +588,8 @@ def _resolve_window_boundary(
                     min_gap_ms=min(120, vad_min_silence_ms),
                 )
         except Exception as exc:
+            if require_vad:
+                raise
             logger.warning("Silero VAD boundary search failed (%s); using energy fallback.", exc)
 
     if chosen_rel is None:
@@ -593,6 +608,7 @@ def compute_chunks(
     vad_min_silence_ms: int = 150,
     speech_timestamps_fn: Optional[Callable[[np.ndarray, int], Optional[List[Dict[str, int]]]]] = None,
     max_workers: int = 1,
+    require_vad: bool = False,
 ) -> List[ChunkSpec]:
     """
     Compute non-overlapping, gap-free (lossless) chunk boundaries for a 16kHz mono WAV.
@@ -660,6 +676,7 @@ def compute_chunks(
                         vad_threshold=vad_threshold,
                         vad_min_silence_ms=vad_min_silence_ms,
                         speech_timestamps_fn=speech_timestamps_fn,
+                        require_vad=require_vad,
                     )
 
                 def _eval_batch_onnx(
@@ -792,6 +809,7 @@ def compute_chunks(
                     vad_threshold=vad_threshold,
                     vad_min_silence_ms=vad_min_silence_ms,
                     speech_timestamps_fn=speech_timestamps_fn,
+                    require_vad=require_vad,
                 )
 
             boundary = max(start + 1, min(int(boundary), total_frames))

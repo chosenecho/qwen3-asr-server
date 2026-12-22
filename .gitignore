@@ -6,10 +6,12 @@ __pycache__/
 .venv/
 venv/
 .pytest_cache/
+/pytest-of-*/
 .coverage
 htmlcov/
 
 # Local secrets & runtime data
+api.key
 .env
 .env.*
 !.env.example

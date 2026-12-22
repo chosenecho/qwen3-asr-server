@@ -1,0 +1,1952 @@
+{
+  "limits-16": {
+    "seconds": 9310.719000000001,
+    "reference_units": 35295,
+    "rate": 0.13715823771072388,
+    "substitutions": 2065,
+    "deletions": 2032,
+    "insertions": 744,
+    "cuts": 579,
+    "cuts_inside_turn": 398,
+    "empty_chunks": 11,
+    "empty_over_turn": 0,
+    "duplicate_candidates": 0,
+    "words": 33990,
+    "invalid_words": 0,
+    "zero_duration": 2194,
+    "rtfx": 74.5399987387147,
+    "wall_s": 124.90903082299337,
+    "repair_s": 0,
+    "recuts": [],
+    "peak_gib": 13.165352821350098,
+    "retries": 0,
+    "alignment_retries": 0,
+    "alignment_unresolved": 0,
+    "per_meeting": {
+      "S_R004S03C01": {
+        "rate": 0.056096096096096094,
+        "reference_units": 8325,
+        "substitutions": 241,
+        "deletions": 171,
+        "insertions": 55,
+        "empty_over_turn": 0,
+        "invalid_words": 0
+      },
+      "L_R003S01C02": {
+        "rate": 0.2222222222222222,
+        "reference_units": 8676,
+        "substitutions": 720,
+        "deletions": 764,
+        "insertions": 444,
+        "empty_over_turn": 0,
+        "invalid_words": 0
+      },
+      "M_R003S02C01": {
+        "rate": 0.20438338926174496,
+        "reference_units": 9536,
+        "substitutions": 848,
+        "deletions": 911,
+        "insertions": 190,
+        "empty_over_turn": 0,
+        "invalid_words": 0
+      },
+      "S_R004S04C01": {
+        "rate": 0.05674811600822106,
+        "reference_units": 8758,
+        "substitutions": 256,
+        "deletions": 186,
+        "insertions": 55,
+        "empty_over_turn": 0,
+        "invalid_words": 0
+      }
+    },
+    "group_rates": {
+      "low_overlap": 0.05643036937306094,
+      "high_overlap": 0.21288161651658247
+    },
+    "generation_retries": 2,
+    "context_count": 0,
+    "invalid_windows": null,
+    "input_s": 9310.719000000001,
+    "recut_candidates": 0,
+    "recut_generation_retries": 0,
+    "touching": 10,
+    "cross_core": 6,
+    "before_recovery_rate": 0.13891486046182178,
+    "errors_avoided": 62,
+    "turn_edges": {
+      "n": 1113,
+      "median_ms": 254.60499999996955,
+      "p95_ms": 558.764999999994,
+      "max_ms": 2752.3949999999786
+    }
+  },
+  "limits-20": {
+    "seconds": 9310.719000000001,
+    "reference_units": 35295,
+    "rate": 0.13449497095905935,
+    "substitutions": 2001,
+    "deletions": 2062,
+    "insertions": 684,
+    "cuts": 462,
+    "cuts_inside_turn": 311,
+    "empty_chunks": 7,
+    "empty_over_turn": 0,
+    "duplicate_candidates": 0,
+    "words": 33900,
+    "invalid_words": 0,
+    "zero_duration": 2269,
+    "rtfx": 65.6467224512863,
+    "wall_s": 141.8306756580132,
+    "repair_s": 0,
+    "recuts": [],
+    "peak_gib": 12.722706317901611,
+    "retries": 1,
+    "alignment_retries": 0,
+    "alignment_unresolved": 0,
+    "per_meeting": {
+      "S_R004S03C01": {
+        "rate": 0.0566966966966967,
+        "reference_units": 8325,
+        "substitutions": 237,
+        "deletions": 178,
+        "insertions": 57,
+        "empty_over_turn": 0,
+        "invalid_words": 0
+      },
+      "L_R003S01C02": {
+        "rate": 0.22164591977869985,
+        "reference_units": 8676,
+        "substitutions": 725,
+        "deletions": 805,
+        "insertions": 393,
+        "empty_over_turn": 0,
+        "invalid_words": 0
+      },
+      "M_R003S02C01": {
+        "rate": 0.1944211409395973,
+        "reference_units": 9536,
+        "substitutions": 784,
+        "deletions": 894,
+        "insertions": 176,
+        "empty_over_turn": 0,
+        "invalid_words": 0
+      },
+      "S_R004S04C01": {
+        "rate": 0.05686229732815711,
+        "reference_units": 8758,
+        "substitutions": 255,
+        "deletions": 185,
+        "insertions": 58,
+        "empty_over_turn": 0,
+        "invalid_words": 0
+      }
+    },
+    "group_rates": {
+      "low_overlap": 0.056781595738453434,
+      "high_overlap": 0.20739073138589942
+    },
+    "generation_retries": 1,
+    "context_count": 0,
+    "invalid_windows": null,
+    "input_s": 9310.719000000001,
+    "recut_candidates": 0,
+    "recut_generation_retries": 0,
+    "touching": 6,
+    "cross_core": 2,
+    "before_recovery_rate": 0.13449497095905935,
+    "errors_avoided": 0,
+    "turn_edges": {
+      "n": 1113,
+      "median_ms": 255.83000000005995,
+      "p95_ms": 541.0600000000159,
+      "max_ms": 2332.3749999999563
+    }
+  },
+  "control-pad0": {
+    "seconds": 9310.719000000001,
+    "reference_units": 35295,
+    "rate": 0.13449497095905935,
+    "substitutions": 2001,
+    "deletions": 2062,
+    "insertions": 684,
+    "cuts": 462,
+    "cuts_inside_turn": 311,
+    "empty_chunks": 7,
+    "empty_over_turn": 0,
+    "duplicate_candidates": 0,
+    "words": 33900,
+    "invalid_words": 0,
+    "zero_duration": 2269,
+    "rtfx": 65.6467224512863,
+    "wall_s": 141.8306756580132,
+    "repair_s": 0,
+    "recuts": [],
+    "peak_gib": 12.722706317901611,
+    "retries": 1,
+    "alignment_retries": 0,
+    "alignment_unresolved": 0,
+    "per_meeting": {
+      "S_R004S03C01": {
+        "rate": 0.0566966966966967,
+        "reference_units": 8325,
+        "substitutions": 237,
+        "deletions": 178,
+        "insertions": 57,
+        "empty_over_turn": 0,
+        "invalid_words": 0
+      },
+      "L_R003S01C02": {
+        "rate": 0.22164591977869985,
+        "reference_units": 8676,
+        "substitutions": 725,
+        "deletions": 805,
+        "insertions": 393,
+        "empty_over_turn": 0,
+        "invalid_words": 0
+      },
+      "M_R003S02C01": {
+        "rate": 0.1944211409395973,
+        "reference_units": 9536,
+        "substitutions": 784,
+        "deletions": 894,
+        "insertions": 176,
+        "empty_over_turn": 0,
+        "invalid_words": 0
+      },
+      "S_R004S04C01": {
+        "rate": 0.05686229732815711,
+        "reference_units": 8758,
+        "substitutions": 255,
+        "deletions": 185,
+        "insertions": 58,
+        "empty_over_turn": 0,
+        "invalid_words": 0
+      }
+    },
+    "group_rates": {
+      "low_overlap": 0.056781595738453434,
+      "high_overlap": 0.20739073138589942
+    },
+    "generation_retries": 1,
+    "context_count": 0,
+    "invalid_windows": null,
+    "input_s": 9310.719000000001,
+    "recut_candidates": 0,
+    "recut_generation_retries": 0,
+    "touching": 6,
+    "cross_core": 2,
+    "changed": 0
+  },
+  "limits-24": {
+    "seconds": 9310.719000000001,
+    "reference_units": 35295,
+    "rate": 0.13423997733389997,
+    "substitutions": 1971,
+    "deletions": 2029,
+    "insertions": 738,
+    "cuts": 385,
+    "cuts_inside_turn": 267,
+    "empty_chunks": 6,
+    "empty_over_turn": 0,
+    "duplicate_candidates": 1,
+    "words": 33987,
+    "invalid_words": 1,
+    "zero_duration": 2313,
+    "rtfx": 104.47392202736158,
+    "wall_s": 89.12002937500074,
+    "repair_s": 0,
+    "recuts": [],
+    "peak_gib": 12.191965103149414,
+    "retries": 0,
+    "alignment_retries": 0,
+    "alignment_unresolved": 0,
+    "per_meeting": {
+      "S_R004S03C01": {
+        "rate": 0.057057057057057055,
+        "reference_units": 8325,
+        "substitutions": 247,
+        "deletions": 172,
+        "insertions": 56,
+        "empty_over_turn": 0,
+        "invalid_words": 0
+      },
+      "L_R003S01C02": {
+        "rate": 0.2186491470723836,
+        "reference_units": 8676,
+        "substitutions": 690,
+        "deletions": 777,
+        "insertions": 430,
+        "empty_over_turn": 0,
+        "invalid_words": 0
+      },
+      "M_R003S02C01": {
+        "rate": 0.19693791946308725,
+        "reference_units": 9536,
+        "substitutions": 790,
+        "deletions": 892,
+        "insertions": 196,
+        "empty_over_turn": 0,
+        "invalid_words": 1
+      },
+      "S_R004S04C01": {
+        "rate": 0.05572048412879653,
+        "reference_units": 8758,
+        "substitutions": 244,
+        "deletions": 188,
+        "insertions": 56,
+        "empty_over_turn": 0,
+        "invalid_words": 0
+      }
+    },
+    "group_rates": {
+      "low_overlap": 0.05637183164549552,
+      "high_overlap": 0.20728091368328574
+    },
+    "generation_retries": 1,
+    "context_count": 0,
+    "invalid_windows": null,
+    "input_s": 9310.719000000001,
+    "recut_candidates": 0,
+    "recut_generation_retries": 0,
+    "touching": 3,
+    "cross_core": 6,
+    "before_recovery_rate": 0.13557161070973225,
+    "errors_avoided": 47,
+    "turn_edges": {
+      "n": 1113,
+      "median_ms": 254.81500000000779,
+      "p95_ms": 529.0600000000723,
+      "max_ms": 1905.2499999999989
+    }
+  },
+  "round-24": {
+    "seconds": 9310.719000000001,
+    "reference_units": 35295,
+    "rate": 0.13423997733389997,
+    "substitutions": 1971,
+    "deletions": 2029,
+    "insertions": 738,
+    "cuts": 385,
+    "cuts_inside_turn": 267,
+    "empty_chunks": 6,
+    "empty_over_turn": 0,
+    "duplicate_candidates": 1,
+    "words": 33987,
+    "invalid_words": 0,
+    "zero_duration": 2313,
+    "rtfx": 104.47392202736158,
+    "wall_s": 89.12002937500074,
+    "repair_s": 0,
+    "recuts": [],
+    "peak_gib": 12.191965103149414,
+    "retries": 0,
+    "alignment_retries": 0,
+    "alignment_unresolved": 0,
+    "per_meeting": {
+      "S_R004S03C01": {
+        "rate": 0.057057057057057055,
+        "reference_units": 8325,
+        "substitutions": 247,
+        "deletions": 172,
+        "insertions": 56,
+        "empty_over_turn": 0,
+        "invalid_words": 0
+      },
+      "L_R003S01C02": {
+        "rate": 0.2186491470723836,
+        "reference_units": 8676,
+        "substitutions": 690,
+        "deletions": 777,
+        "insertions": 430,
+        "empty_over_turn": 0,
+        "invalid_words": 0
+      },
+      "M_R003S02C01": {
+        "rate": 0.19693791946308725,
+        "reference_units": 9536,
+        "substitutions": 790,
+        "deletions": 892,
+        "insertions": 196,
+        "empty_over_turn": 0,
+        "invalid_words": 0
+      },
+      "S_R004S04C01": {
+        "rate": 0.05572048412879653,
+        "reference_units": 8758,
+        "substitutions": 244,
+        "deletions": 188,
+        "insertions": 56,
+        "empty_over_turn": 0,
+        "invalid_words": 0
+      }
+    },
+    "group_rates": {
+      "low_overlap": 0.05637183164549552,
+      "high_overlap": 0.20728091368328574
+    },
+    "generation_retries": 1,
+    "context_count": 0,
+    "invalid_windows": null,
+    "input_s": 9310.719000000001,
+    "recut_candidates": 0,
+    "recut_generation_retries": 0,
+    "touching": 3,
+    "cross_core": 4,
+    "before_recovery_rate": 0.13557161070973225,
+    "errors_avoided": 47,
+    "adjusted_words": 2,
+    "changed": 0,
+    "turn_edges": {
+      "n": 1113,
+      "median_ms": 254.81500000000779,
+      "p95_ms": 529.0600000000723,
+      "max_ms": 1905.2499999999989
+    }
+  },
+  "limits-26": {
+    "seconds": 9310.719000000001,
+    "reference_units": 35295,
+    "rate": 0.1346932993341833,
+    "substitutions": 1999,
+    "deletions": 2022,
+    "insertions": 733,
+    "cuts": 356,
+    "cuts_inside_turn": 244,
+    "empty_chunks": 6,
+    "empty_over_turn": 0,
+    "duplicate_candidates": 1,
+    "words": 33989,
+    "invalid_words": 0,
+    "zero_duration": 2305,
+    "rtfx": 98.12737740918853,
+    "wall_s": 94.88400939499843,
+    "repair_s": 0,
+    "recuts": [],
+    "peak_gib": 11.661141872406006,
+    "retries": 0,
+    "alignment_retries": 0,
+    "alignment_unresolved": 0,
+    "per_meeting": {
+      "S_R004S03C01": {
+        "rate": 0.055135135135135134,
+        "reference_units": 8325,
+        "substitutions": 225,
+        "deletions": 178,
+        "insertions": 56,
+        "empty_over_turn": 0,
+        "invalid_words": 0
+      },
+      "L_R003S01C02": {
+        "rate": 0.22130013831258644,
+        "reference_units": 8676,
+        "substitutions": 721,
+        "deletions": 773,
+        "insertions": 426,
+        "empty_over_turn": 0,
+        "invalid_words": 0
+      },
+      "M_R003S02C01": {
+        "rate": 0.19788171140939598,
+        "reference_units": 9536,
+        "substitutions": 817,
+        "deletions": 881,
+        "insertions": 189,
+        "empty_over_turn": 0,
+        "invalid_words": 0
+      },
+      "S_R004S04C01": {
+        "rate": 0.05572048412879653,
+        "reference_units": 8758,
+        "substitutions": 236,
+        "deletions": 190,
+        "insertions": 62,
+        "empty_over_turn": 0,
+        "invalid_words": 0
+      }
+    },
+    "group_rates": {
+      "low_overlap": 0.05543522800444887,
+      "high_overlap": 0.20903799692510433
+    },
+    "generation_retries": 1,
+    "context_count": 0,
+    "invalid_windows": null,
+    "input_s": 9310.719000000001,
+    "recut_candidates": 0,
+    "recut_generation_retries": 0,
+    "touching": 5,
+    "cross_core": 5,
+    "before_recovery_rate": 0.13585493695990933,
+    "errors_avoided": 41,
+    "turn_edges": {
+      "n": 1113,
+      "median_ms": 252.80999999995402,
+      "p95_ms": 551.1350000000164,
+      "max_ms": 2721.8324999998913
+    }
+  },
+  "limits-28": {
+    "seconds": 9310.719000000001,
+    "reference_units": 35295,
+    "rate": 0.130358407706474,
+    "substitutions": 1933,
+    "deletions": 1976,
+    "insertions": 692,
+    "cuts": 331,
+    "cuts_inside_turn": 248,
+    "empty_chunks": 6,
+    "empty_over_turn": 0,
+    "duplicate_candidates": 0,
+    "words": 33992,
+    "invalid_words": 0,
+    "zero_duration": 2302,
+    "rtfx": 116.05845078903927,
+    "wall_s": 80.22439500699693,
+    "repair_s": 0,
+    "recuts": [],
+    "peak_gib": 11.511141300201416,
+    "retries": 0,
+    "alignment_retries": 0,
+    "alignment_unresolved": 0,
+    "per_meeting": {
+      "S_R004S03C01": {
+        "rate": 0.05525525525525526,
+        "reference_units": 8325,
+        "substitutions": 230,
+        "deletions": 179,
+        "insertions": 51,
+        "empty_over_turn": 0,
+        "invalid_words": 0
+      },
+      "L_R003S01C02": {
+        "rate": 0.21058091286307054,
+        "reference_units": 8676,
+        "substitutions": 683,
+        "deletions": 744,
+        "insertions": 400,
+        "empty_over_turn": 0,
+        "invalid_words": 0
+      },
+      "M_R003S02C01": {
+        "rate": 0.19316275167785235,
+        "reference_units": 9536,
+        "substitutions": 788,
+        "deletions": 874,
+        "insertions": 180,
+        "empty_over_turn": 0,
+        "invalid_words": 0
+      },
+      "S_R004S04C01": {
+        "rate": 0.05389358300981959,
+        "reference_units": 8758,
+        "substitutions": 232,
+        "deletions": 179,
+        "insertions": 61,
+        "empty_over_turn": 0,
+        "invalid_words": 0
+      }
+    },
+    "group_rates": {
+      "low_overlap": 0.05455716209096763,
+      "high_overlap": 0.2014605754447617
+    },
+    "generation_retries": 0,
+    "context_count": 0,
+    "invalid_windows": null,
+    "input_s": 9310.719000000001,
+    "recut_candidates": 0,
+    "recut_generation_retries": 0,
+    "touching": 10,
+    "cross_core": 2,
+    "turn_edges": {
+      "n": 1113,
+      "median_ms": 255.77500000002829,
+      "p95_ms": 531.5600000001268,
+      "max_ms": 3463.542499999903
+    }
+  },
+  "limits-30": {
+    "seconds": 9310.719000000001,
+    "reference_units": 35295,
+    "rate": 0.13523161920951976,
+    "substitutions": 1918,
+    "deletions": 2067,
+    "insertions": 788,
+    "cuts": 308,
+    "cuts_inside_turn": 251,
+    "empty_chunks": 5,
+    "empty_over_turn": 0,
+    "duplicate_candidates": 0,
+    "words": 33996,
+    "invalid_words": 0,
+    "zero_duration": 2280,
+    "rtfx": 101.33750767256952,
+    "wall_s": 91.87831054700655,
+    "repair_s": 0,
+    "recuts": [],
+    "peak_gib": 11.620630741119385,
+    "retries": 0,
+    "alignment_retries": 0,
+    "alignment_unresolved": 0,
+    "per_meeting": {
+      "S_R004S03C01": {
+        "rate": 0.055855855855855854,
+        "reference_units": 8325,
+        "substitutions": 219,
+        "deletions": 182,
+        "insertions": 64,
+        "empty_over_turn": 0,
+        "invalid_words": 0
+      },
+      "L_R003S01C02": {
+        "rate": 0.22625633932687875,
+        "reference_units": 8676,
+        "substitutions": 712,
+        "deletions": 800,
+        "insertions": 451,
+        "empty_over_turn": 0,
+        "invalid_words": 0
+      },
+      "M_R003S02C01": {
+        "rate": 0.19588926174496643,
+        "reference_units": 9536,
+        "substitutions": 762,
+        "deletions": 895,
+        "insertions": 211,
+        "empty_over_turn": 0,
+        "invalid_words": 0
+      },
+      "S_R004S04C01": {
+        "rate": 0.054464489609499886,
+        "reference_units": 8758,
+        "substitutions": 225,
+        "deletions": 190,
+        "insertions": 62,
+        "empty_over_turn": 0,
+        "invalid_words": 0
+      }
+    },
+    "group_rates": {
+      "low_overlap": 0.055142539366621786,
+      "high_overlap": 0.21035580935646828
+    },
+    "generation_retries": 1,
+    "context_count": 0,
+    "invalid_windows": null,
+    "input_s": 9310.719000000001,
+    "recut_candidates": 0,
+    "recut_generation_retries": 0,
+    "touching": 17,
+    "cross_core": 3,
+    "before_recovery_rate": 0.13616659583510413,
+    "errors_avoided": 33,
+    "turn_edges": {
+      "n": 1113,
+      "median_ms": 252.64500000002954,
+      "p95_ms": 566.462500000398,
+      "max_ms": 3585.4174999999486
+    }
+  },
+  "compare-pad1000": {
+    "seconds": 9310.719000000001,
+    "reference_units": 35295,
+    "rate": 0.136081597960051,
+    "substitutions": 1974,
+    "deletions": 2092,
+    "insertions": 737,
+    "cuts": 462,
+    "cuts_inside_turn": 311,
+    "empty_chunks": 7,
+    "empty_over_turn": 0,
+    "duplicate_candidates": 0,
+    "words": 33925,
+    "invalid_words": 3,
+    "zero_duration": 2331,
+    "rtfx": 114.45874736564829,
+    "wall_s": 81.34563075599726,
+    "repair_s": 0,
+    "recuts": [],
+    "peak_gib": 11.872372150421143,
+    "retries": 0,
+    "alignment_retries": 0,
+    "alignment_unresolved": 0,
+    "per_meeting": {
+      "S_R004S03C01": {
+        "rate": 0.056816816816816815,
+        "reference_units": 8325,
+        "substitutions": 234,
+        "deletions": 184,
+        "insertions": 55,
+        "empty_over_turn": 0,
+        "invalid_words": 0
+      },
+      "L_R003S01C02": {
+        "rate": 0.2256800368833564,
+        "reference_units": 8676,
+        "substitutions": 710,
+        "deletions": 810,
+        "insertions": 438,
+        "empty_over_turn": 0,
+        "invalid_words": 2
+      },
+      "M_R003S02C01": {
+        "rate": 0.19735738255033558,
+        "reference_units": 9536,
+        "substitutions": 785,
+        "deletions": 912,
+        "insertions": 185,
+        "empty_over_turn": 0,
+        "invalid_words": 1
+      },
+      "S_R004S04C01": {
+        "rate": 0.055948846768668646,
+        "reference_units": 8758,
+        "substitutions": 245,
+        "deletions": 186,
+        "insertions": 59,
+        "empty_over_turn": 0,
+        "invalid_words": 0
+      }
+    },
+    "group_rates": {
+      "low_overlap": 0.05637183164549552,
+      "high_overlap": 0.21084998901822974
+    },
+    "generation_retries": 0,
+    "context_count": 0,
+    "invalid_windows": 0,
+    "input_s": 10234.719,
+    "recut_candidates": 0,
+    "recut_generation_retries": 0,
+    "touching": 4,
+    "cross_core": 23,
+    "changed": 297,
+    "turn_edges": {
+      "n": 1113,
+      "median_ms": 255.6974999997692,
+      "p95_ms": 538.4375000001,
+      "max_ms": 1905.2499999999989
+    }
+  },
+  "compare-pad250": {
+    "seconds": 9310.719000000001,
+    "reference_units": 35295,
+    "rate": 0.1357982717098739,
+    "substitutions": 1954,
+    "deletions": 2096,
+    "insertions": 743,
+    "cuts": 462,
+    "cuts_inside_turn": 311,
+    "empty_chunks": 7,
+    "empty_over_turn": 0,
+    "duplicate_candidates": 0,
+    "words": 33920,
+    "invalid_words": 0,
+    "zero_duration": 2253,
+    "rtfx": 122.84526335544366,
+    "wall_s": 75.79225071999826,
+    "repair_s": 0,
+    "recuts": [],
+    "peak_gib": 11.97843599319458,
+    "retries": 0,
+    "alignment_retries": 0,
+    "alignment_unresolved": 0,
+    "per_meeting": {
+      "S_R004S03C01": {
+        "rate": 0.05717717717717718,
+        "reference_units": 8325,
+        "substitutions": 244,
+        "deletions": 179,
+        "insertions": 53,
+        "empty_over_turn": 0,
+        "invalid_words": 0
+      },
+      "L_R003S01C02": {
+        "rate": 0.2276394651913324,
+        "reference_units": 8676,
+        "substitutions": 734,
+        "deletions": 822,
+        "insertions": 419,
+        "empty_over_turn": 0,
+        "invalid_words": 0
+      },
+      "M_R003S02C01": {
+        "rate": 0.19316275167785235,
+        "reference_units": 9536,
+        "substitutions": 731,
+        "deletions": 899,
+        "insertions": 212,
+        "empty_over_turn": 0,
+        "invalid_words": 0
+      },
+      "S_R004S04C01": {
+        "rate": 0.05709065996802923,
+        "reference_units": 8758,
+        "substitutions": 245,
+        "deletions": 196,
+        "insertions": 59,
+        "empty_over_turn": 0,
+        "invalid_words": 0
+      }
+    },
+    "group_rates": {
+      "low_overlap": 0.05713282210384593,
+      "high_overlap": 0.20958708543817264
+    },
+    "generation_retries": 0,
+    "context_count": 0,
+    "invalid_windows": 0,
+    "input_s": 9541.719,
+    "recut_candidates": 0,
+    "recut_generation_retries": 0,
+    "touching": 4,
+    "cross_core": 27,
+    "changed": 306,
+    "turn_edges": {
+      "n": 1113,
+      "median_ms": 253.71500000005653,
+      "p95_ms": 568.7974999999881,
+      "max_ms": 1985.2500000000007
+    }
+  },
+  "compare-pad500": {
+    "seconds": 9310.719000000001,
+    "reference_units": 35295,
+    "rate": 0.13554327808471456,
+    "substitutions": 1997,
+    "deletions": 2089,
+    "insertions": 698,
+    "cuts": 462,
+    "cuts_inside_turn": 311,
+    "empty_chunks": 7,
+    "empty_over_turn": 0,
+    "duplicate_candidates": 0,
+    "words": 33887,
+    "invalid_words": 2,
+    "zero_duration": 2314,
+    "rtfx": 89.31284304548416,
+    "wall_s": 104.24837775299966,
+    "repair_s": 0,
+    "recuts": [],
+    "peak_gib": 13.017463207244873,
+    "retries": 0,
+    "alignment_retries": 0,
+    "alignment_unresolved": 0,
+    "per_meeting": {
+      "S_R004S03C01": {
+        "rate": 0.0566966966966967,
+        "reference_units": 8325,
+        "substitutions": 238,
+        "deletions": 176,
+        "insertions": 58,
+        "empty_over_turn": 0,
+        "invalid_words": 0
+      },
+      "L_R003S01C02": {
+        "rate": 0.22556477639465192,
+        "reference_units": 8676,
+        "substitutions": 763,
+        "deletions": 801,
+        "insertions": 393,
+        "empty_over_turn": 0,
+        "invalid_words": 1
+      },
+      "M_R003S02C01": {
+        "rate": 0.19546979865771813,
+        "reference_units": 9536,
+        "substitutions": 761,
+        "deletions": 922,
+        "insertions": 181,
+        "empty_over_turn": 0,
+        "invalid_words": 1
+      },
+      "S_R004S04C01": {
+        "rate": 0.0560630280886047,
+        "reference_units": 8758,
+        "substitutions": 235,
+        "deletions": 190,
+        "insertions": 66,
+        "empty_over_turn": 0,
+        "invalid_words": 0
+      }
+    },
+    "group_rates": {
+      "low_overlap": 0.05637183164549552,
+      "high_overlap": 0.20980672084339996
+    },
+    "generation_retries": 1,
+    "context_count": 0,
+    "invalid_windows": 0,
+    "input_s": 9772.719,
+    "recut_candidates": 0,
+    "recut_generation_retries": 0,
+    "touching": 5,
+    "cross_core": 23,
+    "changed": 343,
+    "turn_edges": {
+      "n": 1113,
+      "median_ms": 254.20499999995627,
+      "p95_ms": 531.1625000001641,
+      "max_ms": 2552.3749999999836
+    }
+  },
+  "compare-prev24": {
+    "seconds": 9310.719000000001,
+    "reference_units": 35295,
+    "rate": 0.13432497520895312,
+    "substitutions": 1960,
+    "deletions": 2079,
+    "insertions": 702,
+    "cuts": 462,
+    "cuts_inside_turn": 311,
+    "empty_chunks": 8,
+    "empty_over_turn": 0,
+    "duplicate_candidates": 2,
+    "words": 33903,
+    "invalid_words": 0,
+    "zero_duration": 2304,
+    "rtfx": 108.21639879873352,
+    "wall_s": 86.03796747401066,
+    "repair_s": 0,
+    "recuts": [],
+    "peak_gib": 12.34795618057251,
+    "retries": 0,
+    "alignment_retries": 0,
+    "alignment_unresolved": 0,
+    "per_meeting": {
+      "S_R004S03C01": {
+        "rate": 0.05525525525525526,
+        "reference_units": 8325,
+        "substitutions": 231,
+        "deletions": 170,
+        "insertions": 59,
+        "empty_over_turn": 0,
+        "invalid_words": 0
+      },
+      "L_R003S01C02": {
+        "rate": 0.2177270631627478,
+        "reference_units": 8676,
+        "substitutions": 698,
+        "deletions": 793,
+        "insertions": 398,
+        "empty_over_turn": 0,
+        "invalid_words": 0
+      },
+      "M_R003S02C01": {
+        "rate": 0.19914010067114093,
+        "reference_units": 9536,
+        "substitutions": 779,
+        "deletions": 935,
+        "insertions": 185,
+        "empty_over_turn": 0,
+        "invalid_words": 0
+      },
+      "S_R004S04C01": {
+        "rate": 0.056291390728476824,
+        "reference_units": 8758,
+        "substitutions": 252,
+        "deletions": 181,
+        "insertions": 60,
+        "empty_over_turn": 0,
+        "invalid_words": 0
+      }
+    },
+    "group_rates": {
+      "low_overlap": 0.055786454369841365,
+      "high_overlap": 0.20799472875027455
+    },
+    "generation_retries": 0,
+    "context_count": 457,
+    "invalid_windows": 0,
+    "input_s": 9310.719,
+    "recut_candidates": 0,
+    "recut_generation_retries": 0,
+    "touching": 5,
+    "cross_core": 2,
+    "changed": 175,
+    "new_prefix_matches": 4,
+    "turn_edges": {
+      "n": 1113,
+      "median_ms": 255.95250000014858,
+      "p95_ms": 541.0600000000159,
+      "max_ms": 2012.37500000002
+    },
+    "two_pass_rtfx": 40.86002739133134
+  },
+  "guard-prev24": {
+    "seconds": 9310.719000000001,
+    "reference_units": 35295,
+    "rate": 0.13333333333333333,
+    "substitutions": 1923,
+    "deletions": 2097,
+    "insertions": 686,
+    "cuts": 462,
+    "cuts_inside_turn": 311,
+    "empty_chunks": 8,
+    "empty_over_turn": 0,
+    "duplicate_candidates": 0,
+    "words": 33869,
+    "invalid_words": 0,
+    "zero_duration": 2260,
+    "rtfx": 108.21639879873352,
+    "wall_s": 86.03796747401066,
+    "repair_s": 0,
+    "recuts": [],
+    "peak_gib": 12.34795618057251,
+    "retries": 0,
+    "alignment_retries": 0,
+    "alignment_unresolved": 0,
+    "per_meeting": {
+      "S_R004S03C01": {
+        "rate": 0.05525525525525526,
+        "reference_units": 8325,
+        "substitutions": 231,
+        "deletions": 170,
+        "insertions": 59,
+        "empty_over_turn": 0,
+        "invalid_words": 0
+      },
+      "L_R003S01C02": {
+        "rate": 0.2165744582757031,
+        "reference_units": 8676,
+        "substitutions": 694,
+        "deletions": 797,
+        "insertions": 388,
+        "empty_over_turn": 0,
+        "invalid_words": 0
+      },
+      "M_R003S02C01": {
+        "rate": 0.19651845637583892,
+        "reference_units": 9536,
+        "substitutions": 746,
+        "deletions": 949,
+        "insertions": 179,
+        "empty_over_turn": 0,
+        "invalid_words": 0
+      },
+      "S_R004S04C01": {
+        "rate": 0.056291390728476824,
+        "reference_units": 8758,
+        "substitutions": 252,
+        "deletions": 181,
+        "insertions": 60,
+        "empty_over_turn": 0,
+        "invalid_words": 0
+      }
+    },
+    "group_rates": {
+      "low_overlap": 0.055786454369841365,
+      "high_overlap": 0.20607291895453547
+    },
+    "generation_retries": 0,
+    "context_count": 457,
+    "invalid_windows": 0,
+    "input_s": 9310.719,
+    "recut_candidates": 0,
+    "recut_generation_retries": 0,
+    "touching": 5,
+    "cross_core": 2,
+    "fallback_count": 3,
+    "changed": 172,
+    "new_prefix_matches": 2,
+    "turn_edges": {
+      "n": 1113,
+      "median_ms": 255.95250000014858,
+      "p95_ms": 541.0600000000159,
+      "max_ms": 2012.37500000002
+    },
+    "two_pass_rtfx": 40.86002739133134
+  },
+  "guard-full-prev24": {
+    "seconds": 9310.719000000001,
+    "reference_units": 35295,
+    "rate": 0.1339566510837229,
+    "substitutions": 1921,
+    "deletions": 2097,
+    "insertions": 710,
+    "cuts": 462,
+    "cuts_inside_turn": 311,
+    "empty_chunks": 7,
+    "empty_over_turn": 0,
+    "duplicate_candidates": 0,
+    "words": 33893,
+    "invalid_words": 0,
+    "zero_duration": 2274,
+    "rtfx": 108.21639879873352,
+    "wall_s": 86.03796747401066,
+    "repair_s": 0,
+    "recuts": [],
+    "peak_gib": 12.34795618057251,
+    "retries": 0,
+    "alignment_retries": 0,
+    "alignment_unresolved": 0,
+    "per_meeting": {
+      "S_R004S03C01": {
+        "rate": 0.05525525525525526,
+        "reference_units": 8325,
+        "substitutions": 231,
+        "deletions": 170,
+        "insertions": 59,
+        "empty_over_turn": 0,
+        "invalid_words": 0
+      },
+      "L_R003S01C02": {
+        "rate": 0.21911018902720147,
+        "reference_units": 8676,
+        "substitutions": 692,
+        "deletions": 797,
+        "insertions": 412,
+        "empty_over_turn": 0,
+        "invalid_words": 0
+      },
+      "M_R003S02C01": {
+        "rate": 0.19651845637583892,
+        "reference_units": 9536,
+        "substitutions": 746,
+        "deletions": 949,
+        "insertions": 179,
+        "empty_over_turn": 0,
+        "invalid_words": 0
+      },
+      "S_R004S04C01": {
+        "rate": 0.056291390728476824,
+        "reference_units": 8758,
+        "substitutions": 252,
+        "deletions": 181,
+        "insertions": 60,
+        "empty_over_turn": 0,
+        "invalid_words": 0
+      }
+    },
+    "group_rates": {
+      "low_overlap": 0.055786454369841365,
+      "high_overlap": 0.20728091368328574
+    },
+    "generation_retries": 0,
+    "context_count": 457,
+    "invalid_windows": 0,
+    "input_s": 9310.719,
+    "recut_candidates": 0,
+    "recut_generation_retries": 0,
+    "touching": 5,
+    "cross_core": 2,
+    "fallback_count": 4,
+    "changed": 171,
+    "new_prefix_matches": 2,
+    "turn_edges": {
+      "n": 1113,
+      "median_ms": 255.95250000014858,
+      "p95_ms": 541.0600000000159,
+      "max_ms": 2012.37500000002
+    }
+  },
+  "guard-vad-prev24": {
+    "seconds": 9310.719000000001,
+    "reference_units": 35295,
+    "rate": 0.13333333333333333,
+    "substitutions": 1923,
+    "deletions": 2097,
+    "insertions": 686,
+    "cuts": 462,
+    "cuts_inside_turn": 311,
+    "empty_chunks": 8,
+    "empty_over_turn": 0,
+    "duplicate_candidates": 0,
+    "words": 33869,
+    "invalid_words": 0,
+    "zero_duration": 2260,
+    "rtfx": 108.21639879873352,
+    "wall_s": 86.03796747401066,
+    "repair_s": 0,
+    "recuts": [],
+    "peak_gib": 12.34795618057251,
+    "retries": 0,
+    "alignment_retries": 0,
+    "alignment_unresolved": 0,
+    "per_meeting": {
+      "S_R004S03C01": {
+        "rate": 0.05525525525525526,
+        "reference_units": 8325,
+        "substitutions": 231,
+        "deletions": 170,
+        "insertions": 59,
+        "empty_over_turn": 0,
+        "invalid_words": 0
+      },
+      "L_R003S01C02": {
+        "rate": 0.2165744582757031,
+        "reference_units": 8676,
+        "substitutions": 694,
+        "deletions": 797,
+        "insertions": 388,
+        "empty_over_turn": 0,
+        "invalid_words": 0
+      },
+      "M_R003S02C01": {
+        "rate": 0.19651845637583892,
+        "reference_units": 9536,
+        "substitutions": 746,
+        "deletions": 949,
+        "insertions": 179,
+        "empty_over_turn": 0,
+        "invalid_words": 0
+      },
+      "S_R004S04C01": {
+        "rate": 0.056291390728476824,
+        "reference_units": 8758,
+        "substitutions": 252,
+        "deletions": 181,
+        "insertions": 60,
+        "empty_over_turn": 0,
+        "invalid_words": 0
+      }
+    },
+    "group_rates": {
+      "low_overlap": 0.055786454369841365,
+      "high_overlap": 0.20607291895453547
+    },
+    "generation_retries": 0,
+    "context_count": 457,
+    "invalid_windows": 0,
+    "input_s": 9310.719,
+    "recut_candidates": 0,
+    "recut_generation_retries": 0,
+    "touching": 5,
+    "cross_core": 2,
+    "fallback_count": 3,
+    "changed": 172,
+    "new_prefix_matches": 2,
+    "turn_edges": {
+      "n": 1113,
+      "median_ms": 255.95250000014858,
+      "p95_ms": 541.0600000000159,
+      "max_ms": 2012.37500000002
+    }
+  },
+  "compare-prev64": {
+    "seconds": 9310.719000000001,
+    "reference_units": 35295,
+    "rate": 0.1328233460830146,
+    "substitutions": 1899,
+    "deletions": 2119,
+    "insertions": 670,
+    "cuts": 462,
+    "cuts_inside_turn": 311,
+    "empty_chunks": 9,
+    "empty_over_turn": 1,
+    "duplicate_candidates": 0,
+    "words": 33829,
+    "invalid_words": 0,
+    "zero_duration": 2254,
+    "rtfx": 105.93354262979233,
+    "wall_s": 87.89207619099761,
+    "repair_s": 0,
+    "recuts": [],
+    "peak_gib": 12.893928050994873,
+    "retries": 0,
+    "alignment_retries": 0,
+    "alignment_unresolved": 0,
+    "per_meeting": {
+      "S_R004S03C01": {
+        "rate": 0.05621621621621622,
+        "reference_units": 8325,
+        "substitutions": 237,
+        "deletions": 172,
+        "insertions": 59,
+        "empty_over_turn": 0,
+        "invalid_words": 0
+      },
+      "L_R003S01C02": {
+        "rate": 0.2135776855693868,
+        "reference_units": 8676,
+        "substitutions": 677,
+        "deletions": 799,
+        "insertions": 377,
+        "empty_over_turn": 1,
+        "invalid_words": 0
+      },
+      "M_R003S02C01": {
+        "rate": 0.19683305369127516,
+        "reference_units": 9536,
+        "substitutions": 738,
+        "deletions": 965,
+        "insertions": 174,
+        "empty_over_turn": 0,
+        "invalid_words": 0
+      },
+      "S_R004S04C01": {
+        "rate": 0.055948846768668646,
+        "reference_units": 8758,
+        "substitutions": 247,
+        "deletions": 183,
+        "insertions": 60,
+        "empty_over_turn": 0,
+        "invalid_words": 0
+      }
+    },
+    "group_rates": {
+      "low_overlap": 0.05607914300766844,
+      "high_overlap": 0.20481001537447838
+    },
+    "generation_retries": 0,
+    "context_count": 457,
+    "invalid_windows": 0,
+    "input_s": 9310.719,
+    "recut_candidates": 0,
+    "recut_generation_retries": 0,
+    "touching": 5,
+    "cross_core": 2,
+    "changed": 205,
+    "new_prefix_matches": 2,
+    "turn_edges": {
+      "n": 1113,
+      "median_ms": 255.83000000005995,
+      "p95_ms": 541.0600000000159,
+      "max_ms": 2012.37500000002
+    },
+    "two_pass_rtfx": 40.530243195587474
+  },
+  "guard-prev64": {
+    "seconds": 9310.719000000001,
+    "reference_units": 35295,
+    "rate": 0.1328233460830146,
+    "substitutions": 1899,
+    "deletions": 2119,
+    "insertions": 670,
+    "cuts": 462,
+    "cuts_inside_turn": 311,
+    "empty_chunks": 9,
+    "empty_over_turn": 1,
+    "duplicate_candidates": 0,
+    "words": 33829,
+    "invalid_words": 0,
+    "zero_duration": 2254,
+    "rtfx": 105.93354262979233,
+    "wall_s": 87.89207619099761,
+    "repair_s": 0,
+    "recuts": [],
+    "peak_gib": 12.893928050994873,
+    "retries": 0,
+    "alignment_retries": 0,
+    "alignment_unresolved": 0,
+    "per_meeting": {
+      "S_R004S03C01": {
+        "rate": 0.05621621621621622,
+        "reference_units": 8325,
+        "substitutions": 237,
+        "deletions": 172,
+        "insertions": 59,
+        "empty_over_turn": 0,
+        "invalid_words": 0
+      },
+      "L_R003S01C02": {
+        "rate": 0.2135776855693868,
+        "reference_units": 8676,
+        "substitutions": 677,
+        "deletions": 799,
+        "insertions": 377,
+        "empty_over_turn": 1,
+        "invalid_words": 0
+      },
+      "M_R003S02C01": {
+        "rate": 0.19683305369127516,
+        "reference_units": 9536,
+        "substitutions": 738,
+        "deletions": 965,
+        "insertions": 174,
+        "empty_over_turn": 0,
+        "invalid_words": 0
+      },
+      "S_R004S04C01": {
+        "rate": 0.055948846768668646,
+        "reference_units": 8758,
+        "substitutions": 247,
+        "deletions": 183,
+        "insertions": 60,
+        "empty_over_turn": 0,
+        "invalid_words": 0
+      }
+    },
+    "group_rates": {
+      "low_overlap": 0.05607914300766844,
+      "high_overlap": 0.20481001537447838
+    },
+    "generation_retries": 0,
+    "context_count": 457,
+    "invalid_windows": 0,
+    "input_s": 9310.719,
+    "recut_candidates": 0,
+    "recut_generation_retries": 0,
+    "touching": 5,
+    "cross_core": 2,
+    "fallback_count": 0,
+    "changed": 205,
+    "new_prefix_matches": 2,
+    "turn_edges": {
+      "n": 1113,
+      "median_ms": 255.83000000005995,
+      "p95_ms": 541.0600000000159,
+      "max_ms": 2012.37500000002
+    },
+    "two_pass_rtfx": 40.530243195587474
+  },
+  "guard-full-prev64": {
+    "seconds": 9310.719000000001,
+    "reference_units": 35295,
+    "rate": 0.1335316617084573,
+    "substitutions": 1905,
+    "deletions": 2111,
+    "insertions": 697,
+    "cuts": 462,
+    "cuts_inside_turn": 311,
+    "empty_chunks": 7,
+    "empty_over_turn": 0,
+    "duplicate_candidates": 0,
+    "words": 33864,
+    "invalid_words": 0,
+    "zero_duration": 2273,
+    "rtfx": 105.93354262979233,
+    "wall_s": 87.89207619099761,
+    "repair_s": 0,
+    "recuts": [],
+    "peak_gib": 12.893928050994873,
+    "retries": 0,
+    "alignment_retries": 0,
+    "alignment_unresolved": 0,
+    "per_meeting": {
+      "S_R004S03C01": {
+        "rate": 0.05621621621621622,
+        "reference_units": 8325,
+        "substitutions": 237,
+        "deletions": 172,
+        "insertions": 59,
+        "empty_over_turn": 0,
+        "invalid_words": 0
+      },
+      "L_R003S01C02": {
+        "rate": 0.21645919778699863,
+        "reference_units": 8676,
+        "substitutions": 683,
+        "deletions": 791,
+        "insertions": 404,
+        "empty_over_turn": 0,
+        "invalid_words": 0
+      },
+      "M_R003S02C01": {
+        "rate": 0.19683305369127516,
+        "reference_units": 9536,
+        "substitutions": 738,
+        "deletions": 965,
+        "insertions": 174,
+        "empty_over_turn": 0,
+        "invalid_words": 0
+      },
+      "S_R004S04C01": {
+        "rate": 0.055948846768668646,
+        "reference_units": 8758,
+        "substitutions": 247,
+        "deletions": 183,
+        "insertions": 60,
+        "empty_over_turn": 0,
+        "invalid_words": 0
+      }
+    },
+    "group_rates": {
+      "low_overlap": 0.05607914300766844,
+      "high_overlap": 0.20618273665714915
+    },
+    "generation_retries": 0,
+    "context_count": 457,
+    "invalid_windows": 0,
+    "input_s": 9310.719,
+    "recut_candidates": 0,
+    "recut_generation_retries": 0,
+    "touching": 5,
+    "cross_core": 2,
+    "fallback_count": 2,
+    "changed": 203,
+    "new_prefix_matches": 2,
+    "turn_edges": {
+      "n": 1113,
+      "median_ms": 255.83000000005995,
+      "p95_ms": 541.0600000000159,
+      "max_ms": 2012.37500000002
+    }
+  },
+  "guard-vad-prev64": {
+    "seconds": 9310.719000000001,
+    "reference_units": 35295,
+    "rate": 0.13290834395806772,
+    "substitutions": 1907,
+    "deletions": 2111,
+    "insertions": 673,
+    "cuts": 462,
+    "cuts_inside_turn": 311,
+    "empty_chunks": 8,
+    "empty_over_turn": 0,
+    "duplicate_candidates": 0,
+    "words": 33840,
+    "invalid_words": 0,
+    "zero_duration": 2259,
+    "rtfx": 105.93354262979233,
+    "wall_s": 87.89207619099761,
+    "repair_s": 0,
+    "recuts": [],
+    "peak_gib": 12.893928050994873,
+    "retries": 0,
+    "alignment_retries": 0,
+    "alignment_unresolved": 0,
+    "per_meeting": {
+      "S_R004S03C01": {
+        "rate": 0.05621621621621622,
+        "reference_units": 8325,
+        "substitutions": 237,
+        "deletions": 172,
+        "insertions": 59,
+        "empty_over_turn": 0,
+        "invalid_words": 0
+      },
+      "L_R003S01C02": {
+        "rate": 0.21392346703550022,
+        "reference_units": 8676,
+        "substitutions": 685,
+        "deletions": 791,
+        "insertions": 380,
+        "empty_over_turn": 0,
+        "invalid_words": 0
+      },
+      "M_R003S02C01": {
+        "rate": 0.19683305369127516,
+        "reference_units": 9536,
+        "substitutions": 738,
+        "deletions": 965,
+        "insertions": 174,
+        "empty_over_turn": 0,
+        "invalid_words": 0
+      },
+      "S_R004S04C01": {
+        "rate": 0.055948846768668646,
+        "reference_units": 8758,
+        "substitutions": 247,
+        "deletions": 183,
+        "insertions": 60,
+        "empty_over_turn": 0,
+        "invalid_words": 0
+      }
+    },
+    "group_rates": {
+      "low_overlap": 0.05607914300766844,
+      "high_overlap": 0.20497474192839885
+    },
+    "generation_retries": 0,
+    "context_count": 457,
+    "invalid_windows": 0,
+    "input_s": 9310.719,
+    "recut_candidates": 0,
+    "recut_generation_retries": 0,
+    "touching": 5,
+    "cross_core": 2,
+    "fallback_count": 1,
+    "changed": 204,
+    "new_prefix_matches": 2,
+    "turn_edges": {
+      "n": 1113,
+      "median_ms": 255.83000000005995,
+      "p95_ms": 541.0600000000159,
+      "max_ms": 2012.37500000002
+    }
+  },
+  "compare-recheck": {
+    "seconds": 9310.719000000001,
+    "reference_units": 35295,
+    "rate": 0.1342966425839354,
+    "substitutions": 1997,
+    "deletions": 2064,
+    "insertions": 679,
+    "cuts": 462,
+    "cuts_inside_turn": 311,
+    "empty_chunks": 7,
+    "empty_over_turn": 0,
+    "duplicate_candidates": 0,
+    "words": 33893,
+    "invalid_words": 0,
+    "zero_duration": 2253,
+    "rtfx": 63.07335252233932,
+    "wall_s": 147.6173158340098,
+    "repair_s": 5.786640175996581,
+    "recuts": [
+      {
+        "key": "S_R004S03C01",
+        "old": 6409571,
+        "new": 6404771,
+        "errors_avoided": 0
+      },
+      {
+        "key": "L_R003S01C02",
+        "old": 24353975,
+        "new": 24368855,
+        "errors_avoided": 6
+      },
+      {
+        "key": "M_R003S02C01",
+        "old": 6683353,
+        "new": 6667673,
+        "errors_avoided": 0
+      },
+      {
+        "key": "M_R003S02C01",
+        "old": 9238452,
+        "new": 9258292,
+        "errors_avoided": 1
+      },
+      {
+        "key": "M_R003S02C01",
+        "old": 32281858,
+        "new": 32297538,
+        "errors_avoided": 0
+      }
+    ],
+    "peak_gib": 12.722706317901611,
+    "retries": 1,
+    "alignment_retries": 0,
+    "alignment_unresolved": 0,
+    "per_meeting": {
+      "S_R004S03C01": {
+        "rate": 0.0566966966966967,
+        "reference_units": 8325,
+        "substitutions": 238,
+        "deletions": 178,
+        "insertions": 56,
+        "empty_over_turn": 0,
+        "invalid_words": 0
+      },
+      "L_R003S01C02": {
+        "rate": 0.22095435684647302,
+        "reference_units": 8676,
+        "substitutions": 722,
+        "deletions": 806,
+        "insertions": 389,
+        "empty_over_turn": 0,
+        "invalid_words": 0
+      },
+      "M_R003S02C01": {
+        "rate": 0.19431627516778524,
+        "reference_units": 9536,
+        "substitutions": 782,
+        "deletions": 895,
+        "insertions": 176,
+        "empty_over_turn": 0,
+        "invalid_words": 0
+      },
+      "S_R004S04C01": {
+        "rate": 0.05686229732815711,
+        "reference_units": 8758,
+        "substitutions": 255,
+        "deletions": 185,
+        "insertions": 58,
+        "empty_over_turn": 0,
+        "invalid_words": 0
+      }
+    },
+    "group_rates": {
+      "low_overlap": 0.056781595738453434,
+      "high_overlap": 0.2070063694267516
+    },
+    "generation_retries": 1,
+    "context_count": 0,
+    "invalid_windows": null,
+    "input_s": 9556.134250000001,
+    "recut_candidates": 6,
+    "recut_generation_retries": 0,
+    "touching": 1,
+    "cross_core": 2,
+    "changed": 10,
+    "turn_edges": {
+      "n": 1113,
+      "median_ms": 255.34249999999759,
+      "p95_ms": 539.8599999998623,
+      "max_ms": 2332.3749999999563
+    }
+  },
+  "compare-time24": {
+    "seconds": 9310.719000000001,
+    "reference_units": 35295,
+    "rate": 0.1342966425839354,
+    "substitutions": 1969,
+    "deletions": 2032,
+    "insertions": 739,
+    "cuts": 385,
+    "cuts_inside_turn": 267,
+    "empty_chunks": 6,
+    "empty_over_turn": 0,
+    "duplicate_candidates": 1,
+    "words": 33985,
+    "invalid_words": 0,
+    "zero_duration": 2296,
+    "rtfx": 101.65508628300492,
+    "wall_s": 91.59127536500455,
+    "repair_s": 2.4712459900038084,
+    "recuts": [
+      {
+        "key": "M_R003S02C01",
+        "old": 33789779,
+        "new": 33780179,
+        "errors_avoided": -2
+      }
+    ],
+    "peak_gib": 12.191965103149414,
+    "retries": 0,
+    "alignment_retries": 0,
+    "alignment_unresolved": 0,
+    "per_meeting": {
+      "S_R004S03C01": {
+        "rate": 0.057057057057057055,
+        "reference_units": 8325,
+        "substitutions": 247,
+        "deletions": 172,
+        "insertions": 56,
+        "empty_over_turn": 0,
+        "invalid_words": 0
+      },
+      "L_R003S01C02": {
+        "rate": 0.2186491470723836,
+        "reference_units": 8676,
+        "substitutions": 690,
+        "deletions": 777,
+        "insertions": 430,
+        "empty_over_turn": 0,
+        "invalid_words": 0
+      },
+      "M_R003S02C01": {
+        "rate": 0.19714765100671142,
+        "reference_units": 9536,
+        "substitutions": 788,
+        "deletions": 895,
+        "insertions": 197,
+        "empty_over_turn": 0,
+        "invalid_words": 0
+      },
+      "S_R004S04C01": {
+        "rate": 0.05572048412879653,
+        "reference_units": 8758,
+        "substitutions": 244,
+        "deletions": 188,
+        "insertions": 56,
+        "empty_over_turn": 0,
+        "invalid_words": 0
+      }
+    },
+    "group_rates": {
+      "low_overlap": 0.05637183164549552,
+      "high_overlap": 0.20739073138589942
+    },
+    "generation_retries": 1,
+    "context_count": 0,
+    "invalid_windows": null,
+    "input_s": 9357.834437500002,
+    "recut_candidates": 1,
+    "recut_generation_retries": 0,
+    "touching": 2,
+    "cross_core": 3,
+    "changed": 2,
+    "turn_edges": {
+      "n": 1113,
+      "median_ms": 254.81500000000779,
+      "p95_ms": 529.0600000000723,
+      "max_ms": 1905.2499999999989
+    }
+  },
+  "repeat-20": {
+    "seconds": 9310.719000000001,
+    "reference_units": 35295,
+    "rate": 0.13455163620909477,
+    "substitutions": 2000,
+    "deletions": 2065,
+    "insertions": 684,
+    "cuts": 462,
+    "cuts_inside_turn": 311,
+    "empty_chunks": 7,
+    "empty_over_turn": 0,
+    "duplicate_candidates": 0,
+    "words": 33897,
+    "invalid_words": 0,
+    "zero_duration": 2265,
+    "rtfx": 92.75795024631586,
+    "wall_s": 100.37650654499885,
+    "repair_s": 0,
+    "recuts": [],
+    "peak_gib": 12.848568439483643,
+    "retries": 0,
+    "alignment_retries": 0,
+    "alignment_unresolved": 0,
+    "per_meeting": {
+      "S_R004S03C01": {
+        "rate": 0.0566966966966967,
+        "reference_units": 8325,
+        "substitutions": 237,
+        "deletions": 178,
+        "insertions": 57,
+        "empty_over_turn": 0,
+        "invalid_words": 0
+      },
+      "L_R003S01C02": {
+        "rate": 0.22153065928999538,
+        "reference_units": 8676,
+        "substitutions": 725,
+        "deletions": 804,
+        "insertions": 393,
+        "empty_over_turn": 0,
+        "invalid_words": 0
+      },
+      "M_R003S02C01": {
+        "rate": 0.19473573825503357,
+        "reference_units": 9536,
+        "substitutions": 783,
+        "deletions": 898,
+        "insertions": 176,
+        "empty_over_turn": 0,
+        "invalid_words": 0
+      },
+      "S_R004S04C01": {
+        "rate": 0.05686229732815711,
+        "reference_units": 8758,
+        "substitutions": 255,
+        "deletions": 185,
+        "insertions": 58,
+        "empty_over_turn": 0,
+        "invalid_words": 0
+      }
+    },
+    "group_rates": {
+      "low_overlap": 0.056781595738453434,
+      "high_overlap": 0.20750054908851306
+    },
+    "generation_retries": 1,
+    "context_count": 0,
+    "invalid_windows": null,
+    "input_s": 9310.719000000001,
+    "recut_candidates": 0,
+    "recut_generation_retries": 0,
+    "touching": 6,
+    "cross_core": 2,
+    "before_recovery_rate": 0.13455163620909477,
+    "errors_avoided": 0,
+    "changed": 5,
+    "words_identical": false,
+    "turn_edges": {
+      "n": 1113,
+      "median_ms": 255.83000000005995,
+      "p95_ms": 541.0600000000159,
+      "max_ms": 2012.37500000002
+    }
+  },
+  "repeat-28": {
+    "seconds": 9310.719000000001,
+    "reference_units": 35295,
+    "rate": 0.130358407706474,
+    "substitutions": 1933,
+    "deletions": 1976,
+    "insertions": 692,
+    "cuts": 331,
+    "cuts_inside_turn": 248,
+    "empty_chunks": 6,
+    "empty_over_turn": 0,
+    "duplicate_candidates": 0,
+    "words": 33992,
+    "invalid_words": 0,
+    "zero_duration": 2302,
+    "rtfx": 117.91196609204502,
+    "wall_s": 78.96330888700322,
+    "repair_s": 0,
+    "recuts": [],
+    "peak_gib": 11.511289596557617,
+    "retries": 0,
+    "alignment_retries": 0,
+    "alignment_unresolved": 0,
+    "per_meeting": {
+      "S_R004S03C01": {
+        "rate": 0.05525525525525526,
+        "reference_units": 8325,
+        "substitutions": 230,
+        "deletions": 179,
+        "insertions": 51,
+        "empty_over_turn": 0,
+        "invalid_words": 0
+      },
+      "L_R003S01C02": {
+        "rate": 0.21058091286307054,
+        "reference_units": 8676,
+        "substitutions": 683,
+        "deletions": 744,
+        "insertions": 400,
+        "empty_over_turn": 0,
+        "invalid_words": 0
+      },
+      "M_R003S02C01": {
+        "rate": 0.19316275167785235,
+        "reference_units": 9536,
+        "substitutions": 788,
+        "deletions": 874,
+        "insertions": 180,
+        "empty_over_turn": 0,
+        "invalid_words": 0
+      },
+      "S_R004S04C01": {
+        "rate": 0.05389358300981959,
+        "reference_units": 8758,
+        "substitutions": 232,
+        "deletions": 179,
+        "insertions": 61,
+        "empty_over_turn": 0,
+        "invalid_words": 0
+      }
+    },
+    "group_rates": {
+      "low_overlap": 0.05455716209096763,
+      "high_overlap": 0.2014605754447617
+    },
+    "generation_retries": 0,
+    "context_count": 0,
+    "invalid_windows": null,
+    "input_s": 9310.719000000001,
+    "recut_candidates": 0,
+    "recut_generation_retries": 0,
+    "touching": 10,
+    "cross_core": 2,
+    "changed": 0,
+    "words_identical": true,
+    "turn_edges": {
+      "n": 1113,
+      "median_ms": 255.77500000002829,
+      "p95_ms": 531.5600000001268,
+      "max_ms": 3463.542499999903
+    }
+  },
+  "sources": {
+    "S_R004S03C01": {
+      "seconds": 2327.119,
+      "turns": 213,
+      "overlapping_turns": 0,
+      "grid_sha256": "ca515d60e370362aebbf481c465dadc0b8f0f0dc6eeb125845edd09f17cee3d3"
+    },
+    "L_R003S01C02": {
+      "seconds": 2362.945,
+      "turns": 512,
+      "overlapping_turns": 318,
+      "grid_sha256": "a7e060c87f76f6ad51ca1bcd6ae7243942757f25bdcbfc9a628c552d03dcbc4c"
+    },
+    "M_R003S02C01": {
+      "seconds": 2321.259,
+      "turns": 407,
+      "overlapping_turns": 237,
+      "grid_sha256": "bd4561fc778fdd28ef48e59257e791cbd33430c11b26493d7e24166833084879"
+    },
+    "S_R004S04C01": {
+      "seconds": 2299.396,
+      "turns": 460,
+      "overlapping_turns": 2,
+      "grid_sha256": "3de0700f913a88e10857a78ff8604a56de92d1e0a4ebc6494fb629dc6d170776"
+    }
+  }
+}

@@ -23,8 +23,9 @@ _METADATA_COLUMNS = (
 
 
 class TaskStore:
-    def __init__(self, db_path: Path) -> None:
+    def __init__(self, db_path: Path, *, durable: bool = False) -> None:
         self.db_path = Path(db_path)
+        self.durable = durable
         self._executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="task-store")
         self._started = False
         self._closed = False
@@ -56,7 +57,7 @@ class TaskStore:
         with closing(sqlite3.connect(str(self.db_path), timeout=30.0)) as conn:
             conn.row_factory = sqlite3.Row
             conn.execute("PRAGMA journal_mode=WAL")
-            conn.execute("PRAGMA synchronous=NORMAL")
+            conn.execute("PRAGMA synchronous=FULL" if self.durable else "PRAGMA synchronous=NORMAL")
             with conn:
                 yield conn
 
@@ -92,6 +93,32 @@ class TaskStore:
     def _execute_update(self, sql: str, params: Any) -> int:
         with self._connection() as conn:
             return conn.execute(sql, params).rowcount
+
+    async def recover_queue(self) -> set[str]:
+        """Restart whole files in submission order. A recorded cancellation wins."""
+        def recover() -> set[str]:
+            now = time.time()
+            with self._connection() as conn:
+                conn.execute(
+                    "UPDATE tasks SET status='cancelled', updated_at=?, completed_at=? "
+                    "WHERE status='cancelling'", (now, now)
+                )
+                conn.execute(
+                    "UPDATE tasks SET status='queued', progress=0, completed_chunks=0, "
+                    "total_chunks=0, duration_sec=NULL, updated_at=? "
+                    "WHERE status IN ('decoding','processing')", (now,)
+                )
+                return {row[0] for row in conn.execute("SELECT task_id FROM tasks WHERE status='queued'")}
+        return await self._run(recover)
+
+    async def next_queued(self) -> Optional[Dict[str, Any]]:
+        def get() -> Optional[Dict[str, Any]]:
+            with self._connection() as conn:
+                row = conn.execute(
+                    "SELECT * FROM tasks WHERE status='queued' ORDER BY rowid LIMIT 1"
+                ).fetchone()
+                return self._row_to_dict(row) if row else None
+        return await self._run(get)
 
     async def mark_interrupted_tasks_failed(self) -> int:
         now = time.time()
@@ -200,14 +227,15 @@ class TaskStore:
             )
         )
 
-    async def fail_task(self, task_id: str, error: str) -> bool:
+    async def fail_task(self, task_id: str, error: str, *, active_only: bool = False) -> bool:
         now = time.time()
+        allowed = _ACTIVE if active_only else _IN_FLIGHT
         return bool(
             await self._run(
                 partial(
                     self._execute_update,
                     f"UPDATE tasks SET status = 'failed', error = ?, updated_at = ?, completed_at = ? "
-                    f"WHERE task_id = ? AND status IN ({_IN_FLIGHT})",
+                    f"WHERE task_id = ? AND status IN ({allowed})",
                     (error, now, now, task_id),
                 )
             )

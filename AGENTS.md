@@ -1,13 +1,20 @@
 # AGENTS.md — qwen3-asr-server
 
-Python 3.12 FastAPI + vLLM/ForcedAligner ASR server (`ASR_BACKEND=mock` for CPU tests).
+开发前阅读 [PRD.md](PRD.md)。
 
-## Key Invariants
-1. **ForcedAligner window bound**: `CHUNK_TARGET_SEC + 2 * CHUNK_SEARCH_EXPAND_SEC <= 170` in `app/config.py` so no audio chunk reaches ForcedAligner's 180s hard limit.
-2. **Sync vs async split**: Modal serverless (`deploy/modal_app.py`) sets `ENABLE_ASYNC_TASKS=false` and `MAX_SYNC_AUDIO_SEC=3600`; persistent GPU hosts keep async `/v1/asr/tasks` enabled with SQLite `tasks.db`.
-3. **Temp file ownership**: `app/jobs.py` stages each request in `temp_audio_dir/job_<hex>` and deletes it in `_run`'s `finally` block after `dispatcher.cancel_job(...)` reaps any active readers.
+## 核心目标
 
-## Verification
-```bash
-python -m pytest -v
-```
+- **极致速度**：最大化吞吐量，最小化端到端耗时。
+- **极致利用率**：充分发挥硬件性能，消除资源闲置和性能瓶颈。
+- **极致质量**：最大化识别准确率、内容完整性和时间戳精度。
+
+## 开发原则
+
+- 专注于 Qwen3-ASR，无需兼容其他模型。
+- 不限制技术路线，允许从应用层到模型、推理引擎及 GPU 算子层进行深度优化。
+- 允许推翻现有架构和实现，不受历史设计约束。
+- 主动研究上游源码、前沿论文和优秀实现。
+- 从全链路出发进行优化，以实际数据为决策依据。
+- 不以牺牲转录质量为代价换取性能。
+- 保持代码简洁，避免过度设计和不必要的兼容。
+- Pipeline 根据 Server 设计。

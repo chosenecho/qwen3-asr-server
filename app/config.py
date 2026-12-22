@@ -133,13 +133,13 @@ class Settings(BaseSettings):
         description="Boundary selection strategy for long audio: 'vad' (Silero VAD guided, lossless) or 'energy'",
     )
     chunk_target_sec: float = Field(
-        default=120.0,
+        default=28.0,
         ge=10.0,
         le=165.0,
-        description="Target chunk length in seconds (must stay below ForcedAligner 180s limit)",
+        description="Target chunk length in seconds; 28s with dual alignment is the quality default",
     )
     chunk_search_expand_sec: float = Field(
-        default=15.0,
+        default=2.0,
         ge=0.5,
         le=25.0,
         description="Half-window in seconds around target cut point to search for pause/silence boundary",
