@@ -1,9 +1,12 @@
 """Single-owner GPU schedule. Only feature preparation runs off-thread."""
 
+import re
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from time import perf_counter
-import re
+
+from .language import Transcript
+from .timing import AlignmentFailure
 
 
 def batch_scale(device_available, allocator_available):
@@ -54,7 +57,9 @@ def schedule(durations, limits, prepare, execute, *, allow_silence=False):
     regroup = limits.regroup and padded > 1.2 * sum(durations)
     texts = [None] * len(order)
     stamps = [None] * len(order)
+    languages = [()] * len(order)
     stats = {
+        "clip_languages": languages,
         "wait_s": 0.0,
         "asr_s": 0.0,
         "align_s": 0.0,
@@ -88,6 +93,9 @@ def schedule(durations, limits, prepare, execute, *, allow_silence=False):
             out = execute(stage, ready)
             target = texts if stage == "asr" else stamps
             for i, item in zip(ids, out, strict=True):
+                if stage == "asr" and isinstance(item, Transcript):
+                    languages[i] = item.languages if item.text.strip() else ()
+                    item = item.text
                 if (
                     allow_silence
                     and stage == "asr"
@@ -95,6 +103,9 @@ def schedule(durations, limits, prepare, execute, *, allow_silence=False):
                     and not item.strip()
                 ):
                     texts[i], stamps[i] = "", []
+                    continue
+                if stage == "align" and item is AlignmentFailure.OUT_OF_BOUNDS:
+                    stamps[i] = item
                     continue
                 if not item or (stage == "asr" and not item.strip()):
                     raise ValueError(f"Empty {stage} result at clip {i}")

@@ -4,8 +4,12 @@ import argparse
 import hashlib
 from pathlib import Path
 import subprocess
+import sys
 
 from huggingface_hub import snapshot_download
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from app.amd.models import PINS
 
 
 def verify(path, digest):
@@ -19,18 +23,8 @@ def main():
     parser.add_argument("--vllm", action="store_true")
     args = parser.parse_args()
     models = [
-        (
-            "asr",
-            "Qwen3-ASR-1.7B-hf",
-            "bcd2b5b7f32b480ab5790554cfa8347f246a14f3",
-            ["2db53c7d81bd9b8cbc6a074e89be2c968a0d373fb4ee68bb1b1e14f7042dfee1"],
-        ),
-        (
-            "fa",
-            "Qwen3-ForcedAligner-0.6B-hf",
-            "c07281df297b9905d24a508279258cccf987a064",
-            ["00568245ceca5af1991d28562a75fe1ddc9bfeb041c27fda66947ea05c47fb86"],
-        ),
+        (key, name, revision, [digest])
+        for key, (name, revision, digest) in PINS.items()
     ]
     if args.vllm:
         models.append(

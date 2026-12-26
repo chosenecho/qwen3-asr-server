@@ -2,6 +2,8 @@
 
 from app.audio import SAMPLE_RATE, _find_low_energy_offset
 
+from .language import Transcript
+
 
 class GenerationLimit(ValueError):
     def __init__(self, indices, texts):
@@ -24,6 +26,17 @@ def split_retry(audio, recognize, depth=0):
         texts, failed = exc.texts, exc.indices
         for i in failed:
             texts[i] = split_retry(pieces[i], recognize, depth + 1)
-    if len(texts) != 2 or not any(t.strip() for t in texts):
+    if len(texts) != 2:
         raise ValueError("Incomplete ASR generation retry")
-    return " ".join(t.strip() for t in texts if t.strip())
+    # The legacy string-only retry callback has no label evidence.
+    plain = all(isinstance(t, str) for t in texts)
+    parts = [Transcript(t) if isinstance(t, str) else t for t in texts]
+    accepted = [t for t in parts if t.text.strip()]
+    if not accepted:
+        raise ValueError("Incomplete ASR generation retry")
+    text = " ".join(t.text.strip() for t in accepted)
+    return (
+        text
+        if plain
+        else Transcript(text, tuple(lang for t in accepted for lang in t.languages))
+    )

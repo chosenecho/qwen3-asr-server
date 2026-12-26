@@ -100,6 +100,8 @@ def test_async_long_audio_task_dual_gpu_and_subtitles(api_client: TestClient) ->
 
     result = final_task["result"]
     assert result["language"] == "Chinese"
+    assert all(result.get(key) is None for key in
+               ("api_version", "model_revision", "engine_version", "inference_stats", "parameters"))
     assert abs(result["duration_sec"] - 35.0) < 0.2
     assert len(result["segments"]) >= 6  # 2 sentences per chunk in mock
     assert len(result["words"]) > 0

@@ -53,7 +53,11 @@ def main():
     }.items():
         os.environ.setdefault(name, value)
     from .worker import Worker
+    from .models import source_version
     from .schedule import Limits
+
+    if not os.environ.get("ENGINE_VERSION"):
+        os.environ["ENGINE_VERSION"] = source_version()
 
     limits = Limits(asr=64 if args.standard else 128, regroup=args.regroup)
 

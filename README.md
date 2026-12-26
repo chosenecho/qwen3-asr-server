@@ -2,10 +2,12 @@
 
 面向大规模音视频资料的高性能 Qwen3-ASR 转录服务。当前实现重点是 AMD RX 7800 XT 上的 Qwen3-ASR-1.7B 与 Qwen3-ForcedAligner-0.6B 常驻推理。
 
+**2026-12-27 正式结项，进入维护阶段。** 维护基线为 AMD 单卡 M5 5.2。见[完成范围与暂缓事项](DEVELOPMENT_PLAN.md)、[局限与重启开发条件](PRD.md#maintenance)和[联合验收](../qwen3-asr-pipeline/docs/TRANSCRIPT_CONTRACT.md#s5-p6-review)。
+
 ## 当前状态
 
 - M1 推理基线、M2 单卡 Worker、M3 长音频与时间戳优化已完成。
-- M4 异步流水线与全局调度无限期搁置。M5 单 Worker 异步 HTTP 服务已通过 [实机和 Pipeline 验收](docs/M5.md)。
+- M4 异步流水线与全局调度无限期搁置。M5 5.2 单 Worker 异步 HTTP 服务已通过 [实机和 Pipeline 验收](docs/M5.md)。Pipeline 0.2.0 默认协商局部降级，未显式申请的请求仍严格处理。
 - NVIDIA 路线暂缓，目前只维护和验证 AMD 路线。
 - `app/amd/` 是当前可运行的单卡 Worker。输入为已经切好的 16 kHz 单声道浮点 PCM，每段不超过 32 秒，输出转录文本和逐词时间戳。
 - 默认启用 40 毫秒双重对齐。使用 `--no-dual-align` 可关闭第二次对齐并提高速度。
@@ -18,7 +20,7 @@
 
 在 ROCm 环境中准备模型、FFmpeg 和 [服务依赖](requirements.txt)。设置 `API_KEYS`、`DATA_DIR` 和 `PORT`，运行 `python -m app.amd /path/to/model-root --serve`。服务只监听本机回环地址。共享算力机已部署 [按需启动脚本](deploy/amd-worker.sh)，操作见 [M5 使用与验收](docs/M5.md)。
 
-首版提供健康检查、提交、查询、取消和删除五个接口，见 [接口表](DEVELOPMENT_PLAN.md)。Pipeline 使用 `--mode async --concurrency 1 --prefetch 0`，启用自动语言检测。服务端默认上传上限为 500 MiB，解码时长上限为 8 小时。完成、失败或取消后清理输入，终态记录保留至调用删除接口。
+服务提供健康检查、提交、查询、取消和删除五个接口，见[接口表](DEVELOPMENT_PLAN.md)和 [5.2 协商规则](docs/TRANSCRIPT_CONTRACT_PLAN.md#partial-wire)。独立 `asr` CLI 按文件逐个提交，启用自动语言检测。服务端默认上传上限为 500 MiB，解码时长上限为 8 小时。完成、失败或取消后清理输入，终态记录保留至调用删除接口。
 
 ## 独立 Worker
 
@@ -32,7 +34,7 @@
 python -m app.amd /path/to/model-root --file /path/to/video.mp4
 ```
 
-命令将完整 JSON 写到标准输出，包含全文、字幕段和词级时间戳（秒）。Worker 只返回转录文本和对齐信息，语言字段暂为 `unknown`。解码或推理失败时以非零状态退出，不输出部分结果。
+命令将完整 JSON 写到标准输出，包含全文、字幕段和词级时间戳（秒）。语言由切片的模型标签汇总，缺少有效标签时返回 `unknown`。独立 `--file` 使用严格对齐。解码或推理失败时以非零状态退出，不输出部分结果。
 
 处理期间需要临时 WAV 空间，每小时约 115 MB。默认时长上限为 8 小时，沿用 `MAX_ASYNC_AUDIO_SEC` 和 `TEMP_DIR` 配置。任务结束后清理临时 WAV，保留原始文件。
 

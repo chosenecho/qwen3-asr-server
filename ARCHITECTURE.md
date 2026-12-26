@@ -1,6 +1,6 @@
 # Qwen3-ASR Server 架构
 
-面向大规模非实时批量转录，在保证识别质量和时间戳精度的前提下，最大化端到端吞吐量与硬件利用率。产品目标见 [PRD.md](PRD.md)。
+当前维护 AMD 单卡 M5 5.2 的非实时批量转录链路。维护范围与重新启动开发的条件见 [PRD](PRD.md#maintenance)。
 
 ## 当前实现边界
 
@@ -12,7 +12,7 @@ M5 使用一个 FastAPI 进程和一个常驻 AMD Worker。SQLite 按提交顺�
 
 - `app/amd/worker.py` 常驻 Qwen3-ASR-1.7B 和 Qwen3-ForcedAligner-0.6B，接收已经切好的 16 kHz 单声道片段。
 - Worker 负责识别、对齐、显存自适应、批次调度和结果校验。
-- 默认启用 40 毫秒双重对齐。第二次对齐失败时保留第一次结果。
+- 默认启用 40 毫秒双重对齐。辅助路失败时仅可保留有效主路。主路片尾越界按[协商规则](docs/TRANSCRIPT_CONTRACT_PLAN.md#partial-wire)处理，未申请时严格校验。服务返回上传音频的连续解码时间，由 Pipeline 核实并转换原媒体坐标。
 - `app/amd/timing.py` 提供时间戳融合和可选的字幕显示区间扩展。
 - `app/amd/long_audio.py` 按连续采样位置校验切片。独立文件模式每批最多 64 段，HTTP 模式每批最多 8 段，在批次间更新进度和检查取消。静音段保留在时间轴中。默认 VAD 模式要求 Silero 可用，窗口内没有合适停顿时使用低能量切点。
 - `app/amd/service.py` 将输入和 SQLite 保存在 `DATA_DIR/amd`。文件锁保证同一数据目录只有一个消费者。重启时保留完成结果，恢复排队任务，把中断任务重置到文件开头，已接受的取消请求仍然有效。

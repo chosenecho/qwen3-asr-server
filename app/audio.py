@@ -127,6 +127,8 @@ async def decode_to_wav_16k(
                 args.extend(["-protocol_whitelist", "file", "-format_whitelist",
                              "wav,flac,ogg,mp3,aac,asf,mov,mp4,m4a,3gp,3g2,mj2,matroska,webm,"
                              "avi,flv,mpegts,mpeg,amr,aiff,ac3,eac3,ape,wavpack"])
+            # Keep FFmpeg auto-selection for legacy direct uploads. The new
+            # Pipeline resolves the original track before sending one stream.
             args.extend(["-threads", "2", "-i", str(src_path),
                          "-vn", "-ac", "1", "-ar", str(SAMPLE_RATE), "-c:a", "pcm_s16le"])
             if max_duration_sec is not None:

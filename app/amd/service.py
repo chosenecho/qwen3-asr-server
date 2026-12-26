@@ -1,13 +1,14 @@
 """One durable FIFO, one model owner. SQLite is the source of truth on restart."""
 
 import asyncio
+import logging
+import os
+import re
+import sqlite3
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import asynccontextmanager
 from functools import partial
-import logging
-import os
 from pathlib import Path
-import re
 from uuid import uuid4
 
 from fastapi import Depends, FastAPI, File, Form, HTTPException, UploadFile
@@ -18,7 +19,9 @@ from app.auth import verify_api_key
 from app.config import Settings, get_settings
 from app.schemas import TaskStatusSchema
 from app.store import TaskStore
+
 from .long_audio import transcribe_file
+from .metadata import API_VERSION, capabilities, checked_result
 
 log = logging.getLogger(__name__)
 TERMINAL = {"cancelled", "completed", "failed"}
@@ -49,6 +52,7 @@ class FileQueue:
         self.wake = asyncio.Event()
         self.stopping = False
         self.current = None
+        self.ready = True
 
     def cleanup(self, task_id):
         try:
@@ -70,7 +74,7 @@ class FileQueue:
                     folder.rmdir()
         self.wake.set()
 
-    async def submit(self, upload, include_words):
+    async def submit(self, upload, include_words, allow_partial_alignment):
         key = uuid4().hex
         path = self.inputs / key
         try:
@@ -83,8 +87,16 @@ class FileQueue:
                 context="",
                 return_timestamps=True,
                 include_words=include_words,
+                allow_partial_alignment=allow_partial_alignment,
                 webhook_url=None,
             )
+        except sqlite3.Error:
+            # A commit may have succeeded even if its acknowledgement was lost.
+            self.wake.set()
+            row = await self.store.get_task(key)
+            if row is None:
+                self.cleanup(key)
+                raise
         except Exception:
             self.cleanup(key)
             raise
@@ -105,11 +117,47 @@ class FileQueue:
             self.cleanup(key)
         return await self.get(key)
 
+    async def _finish(self, key, result=None, error=None):
+        # Retain the result in memory until the outcome is known. Never
+        # resubmit a file or overwrite an already committed completion.
+        uncertain = False
+        while True:
+            try:
+                if uncertain:
+                    saved = await self.store.get_task(key)
+                    if not saved or saved["status"] in TERMINAL:
+                        break
+                if result is not None:
+                    written = await self.store.complete_task(key, result)
+                elif error is not None:
+                    written = await self.store.fail_task(key, error, active_only=True)
+                else:
+                    written = False
+                if not written and not await self.store.cancel_task(key):
+                    saved = await self.store.get_task(key)
+                    if saved and saved["status"] not in TERMINAL:
+                        raise sqlite3.OperationalError("Unconfirmed terminal state")
+                break
+            except sqlite3.Error:
+                if not uncertain:
+                    log.exception("Checking commit for %s", key)
+                uncertain = True
+                self.ready = False
+                if self.stopping:
+                    return
+                await asyncio.sleep(0.25)
+        self.ready = True
+        self.cleanup(key)
+
     async def _process(self, row, worker, executor):
         key = row["task_id"]
         loop = asyncio.get_running_loop()
 
+        total_chunks = 0
+
         def progress(done, total, seconds):
+            nonlocal total_chunks
+            total_chunks = total
             update = self.store.update_status(
                 key,
                 status="processing",
@@ -125,8 +173,7 @@ class FileQueue:
                 raise _Interrupted
 
         if not await self.store.update_status(key, status="decoding"):
-            await self.store.cancel_task(key)
-            self.cleanup(key)
+            await self._finish(key)
             return
         try:
             result = await loop.run_in_executor(
@@ -137,35 +184,49 @@ class FileQueue:
                     self.inputs / key,
                     settings=self.settings,
                     include_words=row["include_words"],
+                    allow_partial_alignment=row["allow_partial_alignment"],
                     batch_size=8,
                     progress=progress,
                 ),
             )
+            result = await loop.run_in_executor(
+                executor,
+                checked_result,
+                result,
+                row["include_words"],
+                row["allow_partial_alignment"],
+                total_chunks,
+            )
         except _Interrupted:
             if self.stopping:
                 return  # recover_queue will resume or finalize cancellation.
-            await self.store.cancel_task(key)
+            await self._finish(key)
+        except sqlite3.Error:
+            raise
         except Exception as exc:
             log.exception("Transcription failed for %s", key)
-            if not await self.store.fail_task(
-                key, f"{type(exc).__name__}: {str(exc)[:512]}", active_only=True
-            ):
-                await self.store.cancel_task(key)
+            await self._finish(key, error=f"{type(exc).__name__}: {str(exc)[:512]}")
         else:
-            if not await self.store.complete_task(key, result):
-                await self.store.cancel_task(key)
-        self.cleanup(key)
+            await self._finish(key, result=result)
 
     async def run(self, worker, executor):
         while not self.stopping:
             self.wake.clear()
-            row = await self.store.next_queued()
-            if row is None:
-                await self.wake.wait()
-                continue
-            self.current = row["task_id"]
             try:
+                if not self.ready:
+                    await self.store.recover_queue()
+                row = await self.store.next_queued()
+                self.ready = True
+                if row is None:
+                    await self.wake.wait()
+                    continue
+                self.current = row["task_id"]
                 await self._process(row, worker, executor)
+            except sqlite3.Error:
+                if self.ready:
+                    log.exception("Queue unavailable, retaining inputs")
+                self.ready = False
+                await asyncio.sleep(0.25)
             finally:
                 self.current = None
 
@@ -209,9 +270,11 @@ def create_app(load_worker, settings: Settings | None = None) -> FastAPI:
 
     @app.get("/health")
     async def health():
-        if app.state.consumer.done():
+        if app.state.consumer.done() or not queue.ready:
             raise HTTPException(503, "Worker unavailable")
         return {
+            "api_version": API_VERSION,
+            "capabilities": capabilities(),
             "status": "ok",
             "readiness": True,
             "model": settings.served_model_name,
@@ -219,10 +282,16 @@ def create_app(load_worker, settings: Settings | None = None) -> FastAPI:
             "busy": queue.current is not None,
         }
 
-    @app.post("/v1/asr/tasks", status_code=202, response_model=TaskStatusSchema)
+    @app.post(
+        "/v1/asr/tasks",
+        status_code=202,
+        response_model=TaskStatusSchema,
+        response_model_exclude_unset=True,
+    )
     async def submit(
         file: UploadFile = File(...),
         include_words: bool = Form(False),
+        allow_partial_alignment: bool = Form(False),
         return_timestamps: bool = Form(True),
         language: str | None = Form(None),
     ):
@@ -232,9 +301,15 @@ def create_app(load_worker, settings: Settings | None = None) -> FastAPI:
                 422,
                 "AMD uses automatic language detection and always returns timestamps",
             )
-        return await queue.submit(file, include_words)
+        if allow_partial_alignment and not include_words:
+            raise HTTPException(422, "Partial alignment requires words")
+        return await queue.submit(file, include_words, allow_partial_alignment)
 
-    @app.get("/v1/asr/tasks/{task_id}", response_model=TaskStatusSchema)
+    @app.get(
+        "/v1/asr/tasks/{task_id}",
+        response_model=TaskStatusSchema,
+        response_model_exclude_unset=True,
+    )
     async def get_task(task_id: str):
         return await queue.get(task_id)
 
@@ -242,6 +317,7 @@ def create_app(load_worker, settings: Settings | None = None) -> FastAPI:
         "/v1/asr/tasks/{task_id}/cancel",
         status_code=202,
         response_model=TaskStatusSchema,
+        response_model_exclude_unset=True,
     )
     async def cancel(task_id: str):
         return await queue.cancel(task_id)

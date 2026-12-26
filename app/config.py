@@ -23,6 +23,7 @@ class Settings(BaseSettings):
     host: str = Field(default="0.0.0.0", description="Bind host")
     port: int = Field(default=8000, description="Bind port")
     log_level: str = Field(default="INFO", description="Logging level")
+    engine_version: str | None = Field(default=None, description="Public service build identifier")
 
     # Authentication (comma-separated API keys; empty disables auth for local dev)
     api_keys: str = Field(

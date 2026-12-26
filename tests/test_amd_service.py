@@ -14,6 +14,7 @@ from filelock import Timeout
 
 from app.amd import service
 from app.amd.recovery import GenerationLimit, split_retry
+from app.amd.language import Transcript
 from app.config import Settings
 from app.store import TaskStore
 
@@ -57,7 +58,7 @@ def answer(text):
         duration_sec=1,
         processing_time_sec=1,
         rtf=1,
-        segments=[],
+        segments=[dict(id=0, start=0, end=1, text=text)] if text else [],
     )
 
 
@@ -163,14 +164,18 @@ def test_restart_recovers_only_unfinished_files(cfg, monkeypatch):
 
     def resume(worker, path, **kw):
         calls.append(path.read_text())
-        return answer(path.name)
+        return dict(answer(path.name), engine_version=kw["settings"].engine_version)
 
     monkeypatch.setattr(service, "transcribe_file", resume)
     for _ in range(2):
-        with connect(cfg) as c:
+        with connect(cfg.model_copy(update={"engine_version": "new-build"})) as c:
             for key in ids[:3]:
+                assert (
+                    wait(c, key, "completed")["result"]["engine_version"] == "new-build"
+                )
                 assert wait(c, key, "completed")["result"]["text"] == key
             assert wait(c, ids[3], "completed")["result"]["text"] == "preserved"
+            assert "engine_version" not in wait(c, ids[3], "completed")["result"]
             assert wait(c, ids[4], "cancelled")["result"] is None
             assert wait(c, ids[5], "failed")["error"]
     assert calls == ids[:3]
@@ -186,7 +191,9 @@ def test_real_decoder_and_serialized_results(cfg):
     class Stub:
         def transcribe(self, clips, allow_silence):
             assert len(clips) == 1 and len(clips[0]) == 16000
-            return [("one.", [dict(text="one", start_time=0.1, end_time=0.9)])], {}
+            return [("one.", [dict(text="one", start_time=0.1, end_time=0.9)])], {
+                "clip_languages": [("en",)]
+            }
 
     buf = BytesIO()
     sf.write(buf, np.zeros(16000), 16000, format="WAV")
@@ -196,6 +203,7 @@ def test_real_decoder_and_serialized_results(cfg):
         assert row["total_chunks"] == row["completed_chunks"] == 1
         assert row["progress"] == 1
         assert row["result"]["segments"][0]["text"] == "one."
+        assert row["result"]["language"] == "en"
         assert row["result"].get("words") is None
 
 
@@ -214,3 +222,27 @@ def test_retry_recognizes_only_truncated_parts():
     np.testing.assert_array_equal(np.concatenate(calls[1]), calls[0][1])
     with pytest.raises(ValueError, match="short audio"):
         split_retry(audio[:100], recognize)
+
+
+def test_language_only_from_accepted_leaves():
+    calls = iter(
+        [
+            GenerationLimit(
+                [1], [Transcript("甲", ("zh",)), Transcript("bad", ("de",))]
+            ),
+            GenerationLimit(
+                [0], [Transcript("draft", ("fr",)), Transcript("end", ("en",))]
+            ),
+            [Transcript("乙", ("zh",)), Transcript("  ", ("de",))],
+        ]
+    )
+
+    def recognize(parts):
+        result = next(calls)
+        if isinstance(result, GenerationLimit):
+            raise result
+        return result
+
+    assert split_retry(np.zeros(16000 * 30), recognize) == Transcript(
+        "甲 乙 end", ("zh", "zh", "en")
+    )

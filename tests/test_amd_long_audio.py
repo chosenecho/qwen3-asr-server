@@ -89,6 +89,10 @@ def test_file_coverage_offsets_and_batches(tmp_path, settings, monkeypatch):
     assert result["text"] == "\n".join(["你好。"] * 4)
     assert result["duration_sec"] == round(len(samples) / SR, 3)
     assert len(result["words"]) == 8
+    clock = result["audio_clock"]
+    assert clock["sample_rate"] == SR
+    assert clock["chunk_ends"][-1] == clock["frames"] == len(samples)
+    assert len(clock["end_adjustments"]) == 4
     assert len(result["segments"]) == 4
     for i, segment in enumerate(result["segments"]):
         assert segment["id"] == i
@@ -109,6 +113,30 @@ def test_real_silero_silence(tmp_path, settings):
     assert len(worker.batches[0]) == 3
     assert result["duration_sec"] == 65
     assert result["text"] == "" and result["segments"] == result["words"] == []
+    assert result["language"] == "unknown"
+
+
+def test_language_across_file_batches(tmp_path, settings):
+    class Mixed(RecordingWorker):
+        def transcribe(self, clips, *, allow_silence):
+            rows, _ = super().transcribe(clips, allow_silence=allow_silence)
+            tags = [("zh",), ("unknown", "en")] if len(self.batches) == 1 else [("zh",)]
+            return rows, {"clip_languages": tags}
+
+    path = tmp_path / "speech.wav"
+    sf.write(path, np.full(65 * SR, 0.1), SR)
+    trace = []
+    result = long_audio.transcribe_file(
+        Mixed(),
+        path,
+        settings=settings.model_copy(update={"chunk_strategy": "energy"}),
+        batch_size=2,
+        language_trace=trace,
+    )
+    assert result["language"] == "mul"
+    assert [x["index"] for x in trace] == [0, 1, 2]
+    assert trace[1]["languages"] == ["unknown", "en"]
+    assert trace[0]["start_frame"] == 0 and trace[-1]["end_frame"] == 65 * SR
 
 
 def test_short_stereo_resample_without_words(tmp_path, settings):

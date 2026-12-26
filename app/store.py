@@ -18,7 +18,7 @@ _IN_FLIGHT = f"{_ACTIVE}, 'cancelling'"
 _METADATA_COLUMNS = (
     "task_id, status, filename, duration_sec, total_chunks, completed_chunks, "
     "progress, language_requested, context, return_timestamps, include_words, "
-    "webhook_url, error, created_at, updated_at, completed_at"
+    "allow_partial_alignment, webhook_url, error, created_at, updated_at, completed_at"
 )
 
 
@@ -87,6 +87,9 @@ class TaskStore:
                 )
                 """
             )
+            conn.execute("BEGIN IMMEDIATE")
+            if "allow_partial_alignment" not in {row[1] for row in conn.execute("PRAGMA table_info(tasks)")}:
+                conn.execute("ALTER TABLE tasks ADD COLUMN allow_partial_alignment INTEGER NOT NULL DEFAULT 0 CHECK(allow_partial_alignment IN (0,1))")
             conn.execute("CREATE INDEX IF NOT EXISTS idx_tasks_created_at ON tasks (created_at DESC)")
             conn.execute("CREATE INDEX IF NOT EXISTS idx_tasks_status ON tasks (status)")
 
@@ -141,6 +144,7 @@ class TaskStore:
         return_timestamps: bool,
         include_words: bool,
         webhook_url: Optional[str],
+        allow_partial_alignment: bool = False,
     ) -> Dict[str, Any]:
         def create() -> Dict[str, Any]:
             now = time.time()
@@ -149,8 +153,8 @@ class TaskStore:
                     """
                     INSERT INTO tasks (task_id, status, filename,
                         language_requested, context, return_timestamps,
-                        include_words, webhook_url, created_at, updated_at)
-                    VALUES (?, 'queued', ?, ?, ?, ?, ?, ?, ?, ?)
+                        include_words, allow_partial_alignment, webhook_url, created_at, updated_at)
+                    VALUES (?, 'queued', ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """,
                     (
                         task_id,
@@ -159,6 +163,7 @@ class TaskStore:
                         context,
                         int(return_timestamps),
                         int(include_words),
+                        int(allow_partial_alignment),
                         webhook_url,
                         now,
                         now,
@@ -222,7 +227,7 @@ class TaskStore:
                     f"UPDATE tasks SET status = 'completed', progress = 1.0, completed_chunks = total_chunks, "
                     f"result_json = ?, error = NULL, updated_at = ?, completed_at = ? "
                     f"WHERE task_id = ? AND status IN ({_ACTIVE})",
-                    (json.dumps(result, ensure_ascii=False), now, now, task_id),
+                    (json.dumps(result, ensure_ascii=False, allow_nan=False), now, now, task_id),
                 )
             )
         )
@@ -304,6 +309,7 @@ class TaskStore:
             "language_requested": row["language_requested"],
             "return_timestamps": bool(row["return_timestamps"]),
             "include_words": bool(row["include_words"]),
+            "allow_partial_alignment": bool(row["allow_partial_alignment"]),
             "created_at": row["created_at"],
             "updated_at": row["updated_at"],
             "completed_at": row["completed_at"],

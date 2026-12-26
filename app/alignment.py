@@ -99,83 +99,52 @@ def build_segments_from_chunk(
             )
         ]
 
-    # Map each alignable character in `text` to the index of its corresponding word token.
-    word_norms = ["".join(ch.lower() for ch in w.text if is_alignable_char(ch)) for w in words]
+    # Only split between complete alignment units. Matching is independent of
+    # punctuation, never of word order (even identical repeated timestamps).
+    positions = [i for i, ch in enumerate(text) if is_alignable_char(ch)]
     char_to_word: List[int | None] = [None] * len(text)
-
-    w_idx = 0
-    w_char_pos = 0
-    for t_idx, ch in enumerate(text):
-        if not is_alignable_char(ch):
-            continue
-        low = ch.lower()
-
-        # Skip any empty normalized words
-        while w_idx < len(word_norms) and not word_norms[w_idx]:
-            w_idx += 1
-            w_char_pos = 0
-        if w_idx >= len(word_norms):
-            break
-
-        cur_norm = word_norms[w_idx]
-        if w_char_pos < len(cur_norm) and cur_norm[w_char_pos] == low:
-            char_to_word[t_idx] = w_idx
-            w_char_pos += 1
-            if w_char_pos >= len(cur_norm):
-                w_idx += 1
-                w_char_pos = 0
-        else:
-            # Small lookahead window in case of slight normalization mismatch
-            matched = False
-            for lookahead in range(w_idx + 1, min(w_idx + 5, len(word_norms))):
-                if word_norms[lookahead] and word_norms[lookahead][0] == low:
-                    w_idx = lookahead
-                    char_to_word[t_idx] = w_idx
-                    w_char_pos = 1
-                    if w_char_pos >= len(word_norms[w_idx]):
-                        w_idx += 1
-                        w_char_pos = 0
-                    matched = True
-                    break
-            if not matched:
-                char_to_word[t_idx] = w_idx
+    spans = []
+    cursor = 0
+    for wi, word in enumerate(words):
+        chars = [ch for ch in word.text if is_alignable_char(ch)]
+        if not chars or cursor + len(chars) > len(positions):
+            raise ValueError("Unmatched alignment unit")
+        first = positions[cursor]
+        for ch in chars:
+            pos = positions[cursor]
+            if text[pos].lower() != ch.lower():
+                raise ValueError("Alignment unit differs from transcript")
+            char_to_word[pos] = wi
+            cursor += 1
+        spans.append((first, positions[cursor - 1] + 1))
+    if cursor != len(positions):
+        raise ValueError("Incomplete transcript alignment")
 
     segments: List[SegmentItem] = []
-    seg_id = start_segment_id
     seg_start_char = 0
+    first_word = 0
     last_word_idx: int | None = None
 
     def flush_segment(end_char: int) -> None:
-        nonlocal seg_id, seg_start_char
-        raw_seg = text[seg_start_char:end_char].strip()
-        if not raw_seg:
-            seg_start_char = end_char
-            return
-
-        mapped_indices = [
-            wi for wi in char_to_word[seg_start_char:end_char] if wi is not None
-        ]
-        if mapped_indices:
-            first_wi = min(mapped_indices)
-            last_wi = max(mapped_indices)
-            seg_words = list(words[first_wi : last_wi + 1])
-            s_time = seg_words[0].start
-            e_time = seg_words[-1].end
-        else:
-            seg_words = []
-            s_time = segments[-1].end if segments else chunk_start
-            e_time = max(s_time, chunk_end)
-
+        nonlocal first_word, seg_start_char
+        stop = first_word
+        while stop < len(spans) and spans[stop][1] <= end_char:
+            stop += 1
+        if stop < len(spans) and spans[stop][0] < end_char:
+            return  # e.g. the first dot in U.S.A.
+        if stop == first_word or (stop == len(words) and end_char < len(text)):
+            return  # attach punctuation-only ranges to speech
+        seg_words = list(words[first_word:stop])
         segments.append(
             SegmentItem(
-                id=seg_id,
-                start=round(s_time, 3),
-                end=round(e_time, 3),
-                text=raw_seg,
+                id=start_segment_id + len(segments),
+                start=round(seg_words[0].start, 3),
+                end=round(max(w.end for w in seg_words), 3),
+                text=text[seg_start_char:end_char].strip(),
                 words=seg_words,
             )
         )
-        seg_id += 1
+        first_word = stop
         seg_start_char = end_char
 
     i = 0
@@ -216,6 +185,8 @@ def build_segments_from_chunk(
     if seg_start_char < n:
         flush_segment(n)
 
+    if first_word != len(words):
+        raise ValueError("Incomplete word coverage")
     return segments
 
 

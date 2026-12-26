@@ -12,27 +12,30 @@ from transformers import (
     AutoProcessor,
 )
 
+from .language import Transcript
+from .models import identify, snapshot
 from .optimizations import reserved_cache, split_encoder, varlen_windows
-from .schedule import Limits, batch_scale, schedule
-from .timing import fuse_times
 from .recovery import GenerationLimit, split_retry
+from .schedule import Limits, batch_scale, schedule
+from .timing import AlignmentFailure, fuse_times, primary_result
 
 SR = 16000
 MAX_SAMPLES = 32 * SR
 DUAL_ALIGN_SHIFT_MS = 40
+GENERATION = {"max_new_tokens": 256, "do_sample": False}
 
 
 class Worker:
     """One instance per GPU. Call transcribe serially to reuse both models."""
 
-    def __init__(
-        self, root: Path, limits=Limits(), *, fast=True, dual_align=True
-    ):
+    def __init__(self, root: Path, limits=Limits(), *, fast=True, dual_align=True):
         if not torch.version.hip or not torch.cuda.is_available():
             raise RuntimeError("Requires ROCm PyTorch with a visible AMD GPU")
         self.fast = fast
         self.dual_align = dual_align
         self.limits = limits
+        before = snapshot(root)
+        self.provenance = identify(root, before)
         self.asr_processor = AutoProcessor.from_pretrained(root / "asr")
         self.fa_processor = AutoProcessor.from_pretrained(root / "fa")
         self.asr = (
@@ -47,6 +50,17 @@ class Worker:
             .eval()
             .to("cuda")
         )
+        if snapshot(root) != before:
+            raise RuntimeError("Model files changed during loading")
+        self.parameters = {
+            **GENERATION,
+            "language_mode": "auto",
+            "sample_rate": SR,
+            "dtype": str(self.asr.dtype).removeprefix("torch."),
+            "dual_alignment": dual_align,
+        }
+        if dual_align:
+            self.parameters["alignment_shift_ms"] = DUAL_ALIGN_SHIFT_MS
         if fast:
             for net in (self.asr, self.fa):
                 torch.nn.utils.convert_conv2d_weight_memory_format(
@@ -62,11 +76,11 @@ class Worker:
             inputs = ready.to("cuda", torch.float16)
             if self.fast:
                 inputs["cache"] = reserved_cache(self.asr.config)
-            ids = self.asr.generate(**inputs, max_new_tokens=256, do_sample=False)[
+            ids = self.asr.generate(**inputs, **GENERATION)[
                 :, inputs.input_ids.shape[1] :
             ]
-            texts = self.asr_processor.decode(ids, return_format="transcription_only")
-            if ids.shape[1] >= 256:
+            texts = Transcript.parse(self.asr_processor, ids)
+            if ids.shape[1] >= GENERATION["max_new_tokens"]:
                 eos = self.asr.generation_config.eos_token_id
                 stops = set(eos if isinstance(eos, list) else [eos])
                 unfinished = [
@@ -85,7 +99,7 @@ class Worker:
             timestamp_token_id=self.fa.config.timestamp_token_id,
         )
 
-    def transcribe(self, audio, *, allow_silence=False):
+    def transcribe(self, audio, *, allow_silence=False, allow_partial_alignment=False):
         start = time.perf_counter()
         retries = 0
 
@@ -98,15 +112,30 @@ class Worker:
             retries += 1
             return split_retry(clip, recognize)
 
-        rows, stats = self._infer(audio, allow_silence=allow_silence, recover=recover)
+        rows, stats = self._infer(
+            audio,
+            allow_silence=allow_silence,
+            recover=recover,
+            allow_partial_alignment=allow_partial_alignment,
+        )
         stats["generation_retries"] = retries
         for i, (_, words) in enumerate(rows):
+            if allow_partial_alignment and words is AlignmentFailure.OUT_OF_BOUNDS:
+                continue
             if not valid_times(words, len(audio[i]) / 16000):
                 raise ValueError(f"Invalid timestamp at clip {i}")
         stats["wall_s"] = time.perf_counter() - start
         return rows, stats
 
-    def _infer(self, audio, *, allow_silence=False, previous_text=None, recover=None):
+    def _infer(
+        self,
+        audio,
+        *,
+        allow_silence=False,
+        previous_text=None,
+        recover=None,
+        allow_partial_alignment=False,
+    ):
         start = time.perf_counter()
         if previous_text is not None and len(previous_text) != len(audio):
             raise ValueError("Expected one previous transcript per clip")
@@ -152,17 +181,15 @@ class Worker:
             prep_failures = 0
             if positions:
                 try:
-                    shifted_inputs = (
-                        self.fa_processor.prepare_forced_aligner_inputs(
-                            audio=[
-                                np.pad(
-                                    audio[ids[pos]],
-                                    (shift_samples, 0),
-                                )
-                                for pos in positions
-                            ],
-                            transcript=[texts[pos] for pos in positions],
-                        )
+                    shifted_inputs = self.fa_processor.prepare_forced_aligner_inputs(
+                        audio=[
+                            np.pad(
+                                audio[ids[pos]],
+                                (shift_samples, 0),
+                            )
+                            for pos in positions
+                        ],
+                        transcript=[texts[pos] for pos in positions],
                     )
                 except torch.cuda.OutOfMemoryError:
                     raise
@@ -171,8 +198,11 @@ class Worker:
                     positions = []
             return ids, (inputs, positions, shifted_inputs, prep_failures)
 
+        attempted = {"asr_batches": [], "align_batches": []}
+
         def execute(stage, ready):
             ids, (inputs, positions, shifted_inputs, prep_failures) = ready
+            attempted[stage + "_batches"].append(len(ids))
             if stage == "asr":
                 try:
                     return self._execute(stage, inputs)
@@ -184,8 +214,21 @@ class Worker:
                     result[pos] = recover(ids[pos], audio[ids[pos]], result[pos])
                 return result
 
-            result = self._execute(stage, inputs)
-            dual_counts["fallbacks"] += prep_failures
+            result = [
+                primary_result(ws, lengths[i], allow_partial_alignment)
+                for i, ws in zip(ids, self._execute(stage, inputs), strict=True)
+            ]
+            # Keep the original shifted batch intact, including its indices.
+            eligible = sum(
+                result[pos] is not AlignmentFailure.OUT_OF_BOUNDS
+                for pos in positions or ()
+            )
+            if prep_failures:
+                dual_counts["fallbacks"] += sum(
+                    row is not AlignmentFailure.OUT_OF_BOUNDS
+                    and len(audio[i]) + DUAL_ALIGN_SHIFT_MS * SR // 1000 <= MAX_SAMPLES
+                    for i, row in zip(ids, result, strict=True)
+                )
             if not positions or shifted_inputs is None:
                 return result
             try:
@@ -193,15 +236,17 @@ class Worker:
             except torch.cuda.OutOfMemoryError:
                 raise
             except Exception:
-                dual_counts["fallbacks"] += len(positions)
+                dual_counts["fallbacks"] += eligible
                 return result
             if len(shifted) != len(positions):
-                dual_counts["fallbacks"] += len(positions)
+                dual_counts["fallbacks"] += eligible
                 return result
 
             for pos, shifted_words in zip(positions, shifted, strict=True):
                 try:
                     original = result[pos]
+                    if original is AlignmentFailure.OUT_OF_BOUNDS:
+                        continue
                     if len(shifted_words) != len(original) or any(
                         a["text"] != b["text"]
                         for a, b in zip(original, shifted_words, strict=True)
@@ -261,7 +306,17 @@ class Worker:
             torch.cuda.empty_cache()
             attempts += 1
             scale /= 2
+        speech = sum(bool(text.strip()) for text, _ in rows)
+        missing = sum(ws is AlignmentFailure.OUT_OF_BOUNDS for _, ws in rows)
+        if missing:
+            stats["unaligned_clips"] = missing
         stats.update(
+            **attempted,
+            speech_clips=speech,
+            dual_align_skipped=speech
+            - missing
+            - dual_counts["clips"]
+            - dual_counts["fallbacks"],
             wall_s=time.perf_counter() - start,
             peak_gib=torch.cuda.max_memory_allocated() / 2**30,
             oom_retries=attempts,
@@ -277,7 +332,11 @@ class Worker:
 def valid_times(words, seconds):
     previous = 0.0
     for w in words:
-        if not previous <= w["start_time"] <= w["end_time"] <= seconds + 0.1:
+        if (
+            not previous <= w["start_time"] <= w["end_time"] <= seconds + 0.04 + 1e-9
+            or w["start_time"] > seconds
+            or (w["end_time"] > seconds and w is not words[-1])
+        ):
             return False
         previous = w["start_time"]
     return True

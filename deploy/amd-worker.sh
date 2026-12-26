@@ -8,6 +8,7 @@ export PYTHONPATH="$PWD/deps:$root/m3/deps"
 export OPENBLAS_NUM_THREADS=1 HF_HUB_OFFLINE=1
 export PORT=${PORT:-18765}
 export DATA_DIR="$PWD/data"
+export ENGINE_VERSION=${ENGINE_VERSION:-$("$root/env/bin/python" -c 'from app.amd.models import source_version; print(source_version())')}
 export API_KEYS
 API_KEYS=$(cat "$PWD/api.key")
 [[ -n "$API_KEYS" ]] || exit 1

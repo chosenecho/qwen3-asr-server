@@ -1,6 +1,54 @@
 import pytest
 
+from app.amd.language import Transcript, aggregate
 from app.amd.schedule import Limits, batch_scale, batches, schedule
+
+
+def test_parse_once_and_order_labels_across_regroup():
+    calls = []
+
+    class Processor:
+        def decode(self, ids, return_format):
+            calls.append((ids, return_format))
+            return [
+                {
+                    "language": ["English", "Chinese", "French"][i],
+                    "transcription": ["one", "二", " "][i],
+                }
+                for i in ids
+            ]
+
+    def prepare(stage, ids, texts):
+        if stage == "align":
+            assert texts == [["one", "二"][i] for i in ids]
+        return ids
+
+    rows, stats = schedule(
+        [16, 2, 1],
+        Limits(regroup=True),
+        prepare,
+        lambda stage, ids: (
+            Transcript.parse(Processor(), ids) if stage == "asr" else [[i] for i in ids]
+        ),
+        allow_silence=True,
+    )
+    assert calls == [([2, 1, 0], "parsed")]
+    assert rows == [("one", [0]), ("二", [1]), ("", [])]
+    assert stats["clip_languages"] == [("en",), ("zh",), ()]
+
+
+@pytest.mark.parametrize(
+    "labels, expected",
+    [
+        (["Chinese", "zh", "Mandarin", "zh_CN", "zh-Hant", None], "zh"),
+        (["English", "EN", "en-US", "unknown"], "en"),
+        (["Chinese", "English"], "mul"),
+        ([None, " ", "unknown", "und", "Chinese/English"], "unknown"),
+        ([], "unknown"),
+    ],
+)
+def test_language_aggregation(labels, expected):
+    assert aggregate(labels) == expected
 
 
 def test_process_cap_and_device_pressure_are_independent():

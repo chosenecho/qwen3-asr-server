@@ -1,10 +1,46 @@
 """Combine forced-alignment passes for the same clip, in sample coordinates."""
 
+from enum import Enum
+from math import isfinite
 from statistics import median
 
 SR = 16000
 TICK = 1280  # 80 ms at 16 kHz
 KEYS = ("start_time", "end_time")
+
+
+class AlignmentFailure(Enum):
+    OUT_OF_BOUNDS = "ALIGNMENT_OUT_OF_BOUNDS"
+
+
+def primary_result(words, seconds, allow_partial):
+    """Only a structurally valid primary prediction can be out of bounds."""
+    if not words:
+        raise ValueError("Empty primary alignment")
+    previous = 0.0
+    overflow = False
+    for index, word in enumerate(words):
+        a, b = word["start_time"], word["end_time"]
+        if (
+            not isinstance(word["text"], str)
+            or not word["text"].strip()
+            or isinstance(a, bool)
+            or isinstance(b, bool)
+            or not isfinite(a)
+            or not isfinite(b)
+            or not previous <= a <= b
+        ):
+            raise ValueError("Invalid primary alignment before fusion")
+        previous = a
+        if a > seconds or (
+            b > seconds and (index != len(words) - 1 or b > seconds + 0.04 + 1e-9)
+        ):
+            overflow = True
+    if not overflow:
+        return words
+    if not allow_partial:
+        raise ValueError("Invalid primary alignment before fusion")
+    return AlignmentFailure.OUT_OF_BOUNDS
 
 
 def display_times(words, duration):
