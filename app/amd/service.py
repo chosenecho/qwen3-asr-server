@@ -185,7 +185,6 @@ class FileQueue:
                     settings=self.settings,
                     include_words=row["include_words"],
                     allow_partial_alignment=row["allow_partial_alignment"],
-                    batch_size=8,
                     progress=progress,
                 ),
             )

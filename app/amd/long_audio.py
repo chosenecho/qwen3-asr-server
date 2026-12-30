@@ -13,6 +13,7 @@ from app.audio import SAMPLE_RATE, ChunkSpec, compute_chunks, decode_to_wav_16k
 from app.config import Settings, get_settings
 
 from .language import aggregate
+from .schedule import Limits
 from .timing import AlignmentFailure
 from .metadata import API_VERSION, capabilities, file_stats
 
@@ -116,11 +117,13 @@ def transcribe_file(
     settings: Settings | None = None,
     include_words: bool = True,
     allow_partial_alignment: bool = False,
-    batch_size: int = 64,
+    batch_size: int = Limits().backlog,
     progress: Callable[[int, int, float], None] | None = None,
     language_trace: list | None = None,
 ) -> dict:
     """Blocking entry point for a dedicated worker thread or the standalone CLI."""
+    # Feed several ASR batches so preparation can overlap GPU execution.
+    # The scheduler independently bounds GPU batches by duration and memory.
     if batch_size <= 0:
         raise ValueError("batch_size must be positive")
     started = perf_counter()
