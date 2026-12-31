@@ -275,7 +275,7 @@ def _wait_and_warmup_server(
     time.sleep(0.5)
 
 
-@app.cls(
+GPU_OPTIONS = dict(
     image=asr_image,
     gpu="L4",
     cpu=8.0,
@@ -293,131 +293,139 @@ def _wait_and_warmup_server(
     startup_timeout=600,
     timeout=3600,
 )
+
+
+def start_runtime(self, cache_vol, max_seconds=3600) -> None:
+    """Start uvicorn + GPU worker, warm all kernels/VAD, and commit /cache before snapshot."""
+    t0 = time.monotonic()
+
+    # Map API key from Modal Secret (supports API_KEYS / SGLANG_API_KEY / QWEN_API_KEY / API_KEY) -> API_KEYS
+    api_keys = (
+        os.environ.get("API_KEYS")
+        or os.environ.get("SGLANG_API_KEY")
+        or os.environ.get("QWEN_API_KEY")
+        or os.environ.get("API_KEY")
+        or ""
+    ).strip()
+    if not api_keys:
+        raise RuntimeError(
+            f"No API key found in Modal secret `{API_SECRET_NAME}` "
+            "(expected API_KEYS, QWEN_API_KEY, SGLANG_API_KEY, or API_KEY). "
+            "Refusing to start unauthenticated."
+        )
+    first_api_key = next((k.strip() for k in api_keys.split(",") if k.strip()), "")
+
+    self.key = first_api_key
+    # Fallback auto-download in case volume wasn't pre-populated
+    if _ensure_models_present(Path("/models")):
+        weights_vol.commit()
+
+    for d in (
+        "/tmp/qwen3_asr_data",
+        "/tmp/qwen3_asr_tmp",
+        "/cache/vllm",
+        "/cache/huggingface",
+        "/cache/torchinductor",
+        "/cache/triton",
+        "/cache/flashinfer",
+        "/cache/nv",
+        "/cache/xdg",
+    ):
+        Path(d).mkdir(parents=True, exist_ok=True)
+
+    env = os.environ.copy()
+    env.update(
+        {
+            "HOST": "0.0.0.0",
+            "PORT": str(SERVER_PORT),
+            "LOG_LEVEL": "INFO",
+            "API_KEYS": api_keys,
+            "ASR_MODEL_PATH": "/models/Qwen3-ASR-1.7B",
+            "ALIGNER_MODEL_PATH": "/models/Qwen3-ForcedAligner-0.6B",
+            "SERVED_MODEL_NAME": "qwen3-asr-1.7b",
+            "ASR_BACKEND": "vllm",
+            "GPU_IDS": "0",
+            # Run vLLM V1 EngineCore in-process inside the dedicated GPU worker process:
+            # removes an extra Python/CUDA child process + ZMQ IPC hop for faster boot
+            # and cleaner GPU checkpoint/restore.
+            "VLLM_ENABLE_V1_MULTIPROCESSING": "0",
+            # Persistent JIT caches on /cache Volume (fallback when snapshot is invalidated)
+            "VLLM_CACHE_ROOT": "/cache/vllm",
+            "HF_HOME": "/cache/huggingface",
+            "TORCHINDUCTOR_CACHE_DIR": "/cache/torchinductor",
+            "TRITON_CACHE_DIR": "/cache/triton",
+            "FLASHINFER_WORKSPACE_BASE": "/cache/flashinfer",
+            "CUDA_CACHE_PATH": "/cache/nv",
+            "XDG_CACHE_HOME": "/cache/xdg",
+            # Tuned for NVIDIA L4 (24GB / 22.5 GiB usable VRAM):
+            # ~13.0 GiB vLLM (with max_model_len=16384 -> ~5.3 GiB KV cache, ~49k tokens)
+            # + ~9.5 GiB headroom for ForcedAligner-0.6B & forward activations
+            "GPU_MEMORY_UTILIZATION": "0.58",
+            "VLLM_MAX_MODEL_LEN": "16384",
+            "MAX_INFERENCE_BATCH_SIZE": "16",
+            "ALIGNER_BATCH_SIZE": "6",
+            "CHUNKS_PER_DISPATCH": "4",
+            "BATCH_COALESCE_WAIT_MS": "25",
+            "MAX_NEW_TOKENS": "2048",
+            "CHUNK_STRATEGY": "vad",
+            "VAD_MAX_WORKERS": "4",
+            "MAX_CONCURRENT_DECODES": "4",
+            # Ephemeral containers cannot promise durable asynchronous jobs.
+            "ENABLE_ASYNC_TASKS": "false",
+            "MAX_SYNC_AUDIO_SEC": str(max_seconds),
+            "DATA_DIR": "/tmp/qwen3_asr_data",
+            "TEMP_DIR": "/tmp/qwen3_asr_tmp",
+            "WORKER_STARTUP_TIMEOUT_SEC": "480",
+            # Force ASR + ForcedAligner + Silero VAD warmup before /health returns 200
+            "WARMUP_ON_STARTUP": "true",
+        }
+    )
+
+    if ENABLE_GPU_SNAPSHOT:
+        # Trimmed decode-only CUDA Graphs: fast capture, compact GPU snapshot, full decode speed
+        env["VLLM_ENFORCE_EAGER"] = "false"
+        env["VLLM_CUDAGRAPH_MODE"] = CUDAGRAPH_MODE_WITH_SNAPSHOT
+        env["VLLM_CUDAGRAPH_CAPTURE_SIZES"] = CUDAGRAPH_CAPTURE_SIZES
+    else:
+        # Without GPU snapshot, skip CUDA Graph capture & torch.compile for shorter cold starts
+        env["VLLM_ENFORCE_EAGER"] = "true"
+
+    cmd = [
+        "uvicorn",
+        "app.main:app",
+        "--host",
+        "0.0.0.0",
+        "--port",
+        str(SERVER_PORT),
+        "--workers",
+        "1",
+        "--proxy-headers",
+    ]
+    self._proc = subprocess.Popen(cmd, cwd="/app", env=env)
+
+    _wait_and_warmup_server(self._proc, api_key=first_api_key, port=SERVER_PORT)
+
+    # Persist JIT compilation caches synchronously before Modal freezes the container snapshot
+    try:
+        cache_vol.commit()
+        print("[modal] Committed /cache volume synchronously before snapshot.")
+    except Exception as exc:
+        print(f"[modal] Warning: failed to commit /cache volume ({exc}); continuing.")
+
+    print(
+        f"[modal] Pre-snapshot startup & warmup completed in {time.monotonic() - t0:.1f}s "
+        f"(gpu_snapshot={ENABLE_GPU_SNAPSHOT}, scaledown={SCALEDOWN_WINDOW_SECONDS}s)."
+    )
+
+
+@app.cls(**GPU_OPTIONS)
 @modal.concurrent(max_inputs=64)
 class Qwen3ASRServer:
     """Serverless Qwen3-ASR-1.7B + ForcedAligner API backed by Modal GPU snapshots."""
 
     @modal.enter(snap=ENABLE_GPU_SNAPSHOT)
     def start_and_warmup(self) -> None:
-        """Start uvicorn + GPU worker, warm all kernels/VAD, and commit /cache before snapshot."""
-        t0 = time.monotonic()
-
-        # Map API key from Modal Secret (supports API_KEYS / SGLANG_API_KEY / QWEN_API_KEY / API_KEY) -> API_KEYS
-        api_keys = (
-            os.environ.get("API_KEYS")
-            or os.environ.get("SGLANG_API_KEY")
-            or os.environ.get("QWEN_API_KEY")
-            or os.environ.get("API_KEY")
-            or ""
-        ).strip()
-        if not api_keys:
-            raise RuntimeError(
-                f"No API key found in Modal secret `{API_SECRET_NAME}` "
-                "(expected API_KEYS, QWEN_API_KEY, SGLANG_API_KEY, or API_KEY). "
-                "Refusing to start unauthenticated."
-            )
-        first_api_key = next((k.strip() for k in api_keys.split(",") if k.strip()), "")
-
-        # Fallback auto-download in case volume wasn't pre-populated
-        if _ensure_models_present(Path("/models")):
-            weights_vol.commit()
-
-        for d in (
-            "/tmp/qwen3_asr_data",
-            "/tmp/qwen3_asr_tmp",
-            "/cache/vllm",
-            "/cache/huggingface",
-            "/cache/torchinductor",
-            "/cache/triton",
-            "/cache/flashinfer",
-            "/cache/nv",
-            "/cache/xdg",
-        ):
-            Path(d).mkdir(parents=True, exist_ok=True)
-
-        env = os.environ.copy()
-        env.update(
-            {
-                "HOST": "0.0.0.0",
-                "PORT": str(SERVER_PORT),
-                "LOG_LEVEL": "INFO",
-                "API_KEYS": api_keys,
-                "ASR_MODEL_PATH": "/models/Qwen3-ASR-1.7B",
-                "ALIGNER_MODEL_PATH": "/models/Qwen3-ForcedAligner-0.6B",
-                "SERVED_MODEL_NAME": "qwen3-asr-1.7b",
-                "ASR_BACKEND": "vllm",
-                "GPU_IDS": "0",
-                # Run vLLM V1 EngineCore in-process inside the dedicated GPU worker process:
-                # removes an extra Python/CUDA child process + ZMQ IPC hop for faster boot
-                # and cleaner GPU checkpoint/restore.
-                "VLLM_ENABLE_V1_MULTIPROCESSING": "0",
-                # Persistent JIT caches on /cache Volume (fallback when snapshot is invalidated)
-                "VLLM_CACHE_ROOT": "/cache/vllm",
-                "HF_HOME": "/cache/huggingface",
-                "TORCHINDUCTOR_CACHE_DIR": "/cache/torchinductor",
-                "TRITON_CACHE_DIR": "/cache/triton",
-                "FLASHINFER_WORKSPACE_BASE": "/cache/flashinfer",
-                "CUDA_CACHE_PATH": "/cache/nv",
-                "XDG_CACHE_HOME": "/cache/xdg",
-                # Tuned for NVIDIA L4 (24GB / 22.5 GiB usable VRAM):
-                # ~13.0 GiB vLLM (with max_model_len=16384 -> ~5.3 GiB KV cache, ~49k tokens)
-                # + ~9.5 GiB headroom for ForcedAligner-0.6B & forward activations
-                "GPU_MEMORY_UTILIZATION": "0.58",
-                "VLLM_MAX_MODEL_LEN": "16384",
-                "MAX_INFERENCE_BATCH_SIZE": "16",
-                "ALIGNER_BATCH_SIZE": "6",
-                "CHUNKS_PER_DISPATCH": "4",
-                "BATCH_COALESCE_WAIT_MS": "25",
-                "MAX_NEW_TOKENS": "2048",
-                "CHUNK_STRATEGY": "vad",
-                "VAD_MAX_WORKERS": "4",
-                "MAX_CONCURRENT_DECODES": "4",
-                # Ephemeral containers cannot promise durable asynchronous jobs.
-                "ENABLE_ASYNC_TASKS": "false",
-                "MAX_SYNC_AUDIO_SEC": "3600",
-                "DATA_DIR": "/tmp/qwen3_asr_data",
-                "TEMP_DIR": "/tmp/qwen3_asr_tmp",
-                "WORKER_STARTUP_TIMEOUT_SEC": "480",
-                # Force ASR + ForcedAligner + Silero VAD warmup before /health returns 200
-                "WARMUP_ON_STARTUP": "true",
-            }
-        )
-
-        if ENABLE_GPU_SNAPSHOT:
-            # Trimmed decode-only CUDA Graphs: fast capture, compact GPU snapshot, full decode speed
-            env["VLLM_ENFORCE_EAGER"] = "false"
-            env["VLLM_CUDAGRAPH_MODE"] = CUDAGRAPH_MODE_WITH_SNAPSHOT
-            env["VLLM_CUDAGRAPH_CAPTURE_SIZES"] = CUDAGRAPH_CAPTURE_SIZES
-        else:
-            # Without GPU snapshot, skip CUDA Graph capture & torch.compile for shorter cold starts
-            env["VLLM_ENFORCE_EAGER"] = "true"
-
-        cmd = [
-            "uvicorn",
-            "app.main:app",
-            "--host",
-            "0.0.0.0",
-            "--port",
-            str(SERVER_PORT),
-            "--workers",
-            "1",
-            "--proxy-headers",
-        ]
-        self._proc = subprocess.Popen(cmd, cwd="/app", env=env)
-
-        _wait_and_warmup_server(self._proc, api_key=first_api_key, port=SERVER_PORT)
-
-        # Persist JIT compilation caches synchronously before Modal freezes the container snapshot
-        try:
-            cache_vol.commit()
-            print("[modal] Committed /cache volume synchronously before snapshot.")
-        except Exception as exc:
-            print(f"[modal] Warning: failed to commit /cache volume ({exc}); continuing.")
-
-        print(
-            f"[modal] Pre-snapshot startup & warmup completed in {time.monotonic() - t0:.1f}s "
-            f"(gpu_snapshot={ENABLE_GPU_SNAPSHOT}, scaledown={SCALEDOWN_WINDOW_SECONDS}s)."
-        )
+        start_runtime(self, cache_vol)
 
     @modal.web_server(
         port=SERVER_PORT,

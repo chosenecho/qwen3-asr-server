@@ -61,3 +61,9 @@ printf '%s\n' \
 | [benchmarks/m1/README.md](benchmarks/m1/README.md) | 推理基线复现 |
 | [benchmarks/m2/README.md](benchmarks/m2/README.md) | 单卡 Worker 与负载复现 |
 | [benchmarks/m3/README.md](benchmarks/m3/README.md) | 长音频与时间戳复现 |
+
+## Modal 异步转写
+
+在仓库根目录用 Modal CLI 运行 `modal deploy -m deploy.modal_jobs`。沿用同步部署的模型卷和 API 密钥 Secret，另设受 Modal 代理鉴权保护的任务入口。可通过部署环境变量 `ASR_JOBS_APP`、`ASR_JOBS_LABEL`、`ASR_JOBS_LANGUAGE` 设置应用名、端点标签和固定语言，语言留空时自动识别。应用名区分缓存和任务存储，升级时保持一致。
+
+Pipeline 通过健康检查协商 `chunk_upload_v1`。每次提交独立分配上传标识，分块和合并均验证 SHA-256，最多 500 MiB。Worker 在推理响应成功返回时记录 UTC 完成时间，轮询不改时间。此入口使用严格对齐，不声明局部降级。任务结果依赖 Modal FunctionCall 的保留期，请及时取回。原同步入口保持独立。
