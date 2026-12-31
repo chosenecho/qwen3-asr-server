@@ -35,6 +35,7 @@ class _Job:
     context: str
     return_timestamps: bool
     include_words: bool
+    allow_partial_alignment: bool = False
     webhook_url: Optional[str] = None
     task: Optional[asyncio.Task[Any]] = None
 
@@ -153,6 +154,7 @@ class JobCoordinator:
         context: str = "",
         return_timestamps: bool = True,
         include_words: bool = True,
+        allow_partial_alignment: bool = False,
     ) -> dict[str, Any]:
         job = await self._stage(
             upload,
@@ -161,6 +163,7 @@ class JobCoordinator:
             context=context,
             return_timestamps=return_timestamps,
             include_words=include_words,
+            allow_partial_alignment=allow_partial_alignment,
         )
         self._jobs[job.task_id] = job
         job.task = asyncio.current_task()
@@ -231,6 +234,7 @@ class JobCoordinator:
                     context=job.context,
                     return_timestamps=job.return_timestamps,
                     include_words=job.include_words,
+                    allow_partial_alignment=job.allow_partial_alignment,
                     on_progress=progress,
                 )
                 outcome = "completed"

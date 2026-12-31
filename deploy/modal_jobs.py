@@ -25,10 +25,12 @@ class Worker:
         start_runtime(self, cache, 28800)
 
     @modal.method()
-    def recognize(self, data, suffix, language):
+    def recognize(self, data, suffix, language, allow_partial_alignment=False):
         import httpx
 
         fields = {"include_words": "true", "return_timestamps": "true"}
+        if allow_partial_alignment:
+            fields["allow_partial_alignment"] = "true"
         if language:
             fields["language"] = language
         with httpx.Client(timeout=6900, trust_env=False) as client:
@@ -72,6 +74,7 @@ def gateway():
     import asyncio
     import hashlib
     import hmac
+    import json
     import re
     from fastapi import FastAPI, HTTPException, Header, Depends, Request
     from fastapi.responses import Response
@@ -103,7 +106,8 @@ def gateway():
             "status": "ok",
             "readiness": True,
             "backend": "modal",
-            "capabilities": {"chunk_upload_v1": True},
+            "api_version": "5.2",
+            "capabilities": {"chunk_upload_v1": True, "partial_alignment": True},
         }
 
     @web.put("/parts/{upload}/{digest}")
@@ -119,7 +123,13 @@ def gateway():
         return {"ok": True}
 
     @web.post("/assemble/{upload}")
-    async def assemble(upload: str, digests: list[str], suffix: str, sha256: str):
+    async def assemble(
+        upload: str,
+        digests: list[str],
+        suffix: str,
+        sha256: str,
+        allow_partial_alignment: bool = False,
+    ):
         if (
             not re.fullmatch("[0-9a-f]{32}", upload)
             or not 0 < len(digests) <= 500
@@ -138,38 +148,51 @@ def gateway():
         if hashlib.sha256(data).hexdigest() != sha256:
             raise HTTPException(400)
         call = await Worker().recognize.spawn.aio(
-            bytes(data), suffix, os.getenv("ASR_JOBS_LANGUAGE")
+            bytes(data), suffix, os.getenv("ASR_JOBS_LANGUAGE"), allow_partial_alignment
         )
-        await jobs.put.aio(upload, call.object_id)
+        await jobs.put.aio(upload, (call.object_id, allow_partial_alignment))
         for i in range(0, len(digests), 8):
             await asyncio.gather(
                 *(parts.pop.aio((upload, d), None) for d in digests[i : i + 8]),
                 return_exceptions=True,
             )
-        return {"task_id": upload}
+        return {"task_id": upload, "allow_partial_alignment": allow_partial_alignment}
+
+    def lookup(key):
+        entry = jobs.get(key)
+        if not entry:
+            raise HTTPException(404)
+        # Old in-flight calls predate negotiation.
+        return (entry, False) if isinstance(entry, str) else entry
 
     @web.get("/v1/asr/tasks/{key}")
     def result(key: str):
-        call = jobs.get(key)
-        if not call:
-            raise HTTPException(404)
+        call, requested = lookup(key)
         try:
             completed, raw = modal.FunctionCall.from_id(call).get(timeout=0)
         except TimeoutError:
             return {"task_id": key, "status": "processing"}
         except Exception as exc:
             return {"task_id": key, "status": "failed", "error": type(exc).__name__}
-        prefix = '{"task_id":"%s","status":"completed","completed_at":%s,"result":' % (
-            key,
-            completed,
+        payload = json.loads(raw)
+        envelope = dict(
+            task_id=key,
+            status="completed",
+            completed_at=completed,
+            include_words=True,
+            return_timestamps=True,
+            progress=1,
+            allow_partial_alignment=requested,
         )
-        return Response(prefix.encode() + raw + b"}", media_type="application/json")
+        if "audio_clock" in payload:
+            count = len(payload["audio_clock"]["chunk_ends"])
+            envelope.update(total_chunks=count, completed_chunks=count)
+        prefix = json.dumps(envelope).encode()[:-1] + b',"result":'
+        return Response(prefix + raw + b"}", media_type="application/json")
 
     @web.post("/v1/asr/tasks/{key}/cancel")
     def cancel(key: str):
-        call = jobs.get(key)
-        if not call:
-            raise HTTPException(404)
+        call, _ = lookup(key)
         modal.FunctionCall.from_id(call).cancel()
         return {"task_id": key, "status": "cancelled"}
 

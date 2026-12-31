@@ -247,15 +247,20 @@ def create_app(settings_override: Optional[Settings] = None) -> FastAPI:
         context: str = Form(default=""),
         return_timestamps: bool = Form(default=True),
         include_words: bool = Form(default=True),
+        allow_partial_alignment: bool = Form(default=False),
         response_format: Literal["json", "text", "srt", "vtt"] = Form(default="json"),
         jobs: JobCoordinator = Depends(_get_jobs),
     ) -> Response:
+        if allow_partial_alignment and not (return_timestamps and include_words and response_format == "json"):
+            await file.close()
+            raise HTTPException(400, "Partial alignment requires JSON with word timestamps")
         result = await jobs.transcribe(
             file,
             language=language,
             context=context,
             return_timestamps=return_timestamps,
             include_words=include_words,
+            allow_partial_alignment=allow_partial_alignment,
         )
         if response_format == "text":
             return PlainTextResponse(result["text"])

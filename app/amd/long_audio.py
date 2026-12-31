@@ -8,7 +8,8 @@ from typing import TYPE_CHECKING, Callable
 
 import soundfile as sf
 
-from app.alignment import WordTimestamp, build_segments_from_chunk
+from app.alignment import build_segments_from_chunk
+from app.alignment_bounds import absolute_words as _absolute_words
 from app.audio import SAMPLE_RATE, ChunkSpec, compute_chunks, decode_to_wav_16k
 from app.config import Settings, get_settings
 
@@ -48,29 +49,6 @@ def _plan(wav: Path, frames: int, settings: Settings) -> list[ChunkSpec]:
     if cursor != frames:
         raise ValueError("Incomplete audio coverage")
     return chunks
-
-
-def _absolute_words(chunk: ChunkSpec, words, adjustments) -> list[WordTimestamp]:
-    # A final endpoint may round to the next 80 ms alignment tick. Record
-    # that adjustment, never hide an out-of-range onset or an interior word.
-    offset = chunk.start_frame / SAMPLE_RATE
-    end = chunk.end_frame / SAMPLE_RATE
-    duration = (chunk.end_frame - chunk.start_frame) / SAMPLE_RATE
-    result = []
-    previous = 0.0
-    for i, word in enumerate(words):
-        a, b = float(word["start_time"]), float(word["end_time"])
-        if not previous <= a <= b or a > duration or b > duration + 0.04 + 1e-9:
-            raise ValueError(f"Invalid word timestamp at chunk {chunk.chunk_index}")
-        if b > duration:
-            if i + 1 != len(words):
-                raise ValueError("Interior word exceeds chunk")
-            adjustments.append(
-                {"chunk": chunk.chunk_index, "word": i, "local_end_sec": b}
-            )
-        previous = a
-        result.append(WordTimestamp(word["text"], offset + a, min(offset + b, end)))
-    return result
 
 
 def _transcribe_chunks(

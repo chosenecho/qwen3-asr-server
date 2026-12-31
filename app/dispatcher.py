@@ -24,7 +24,8 @@ from typing import Any, Callable, Optional
 import uuid
 
 from app.alignment import WordTimestamp, build_segments_from_chunk, merge_languages
-from app.audio import compute_chunks, warmup_silero_vad
+from app.alignment_bounds import AlignmentFailure, absolute_words, primary_result
+from app.audio import SAMPLE_RATE, ChunkSpec, compute_chunks, warmup_silero_vad
 from app.config import Settings
 from app.worker import BatchRequest, BatchResult, BatchSkipped, BatchStarted, gpu_worker_main
 
@@ -516,6 +517,7 @@ class DualGPUDispatcher:
         context: str = "",
         return_timestamps: bool = True,
         include_words: bool = True,
+        allow_partial_alignment: bool = False,
         on_progress: Optional[Callable[[int, int], Any]] = None,
         job_id: Optional[str] = None,
     ) -> dict[str, Any]:
@@ -609,7 +611,13 @@ class DualGPUDispatcher:
                 self._cancelled.pop(jid, None)
             self._job_queues.pop(jid, None)
         return self._assemble(
-            collected, duration_sec, t0, return_timestamps, include_words
+            collected,
+            duration_sec,
+            t0,
+            return_timestamps,
+            include_words,
+            chunks,
+            allow_partial_alignment,
         )
 
     def _assemble(
@@ -619,20 +627,74 @@ class DualGPUDispatcher:
         t0: float,
         return_timestamps: bool,
         include_words: bool,
+        chunks: list[ChunkSpec],
+        allow_partial_alignment: bool = False,
     ) -> dict[str, Any]:
+        if allow_partial_alignment and not (return_timestamps and include_words):
+            raise ValueError("Partial alignment requires word timestamps")
         collected.sort(key=lambda x: int(x["chunk_index"]))
         langs, texts, segments, words = [], [], [], []
-        for item in collected:
+        edits = []
+        partial = False
+        cursor = 0
+        for index, (item, chunk) in enumerate(zip(collected, chunks, strict=True)):
+            if (
+                chunk.chunk_index != index
+                or item["chunk_index"] != index
+                or chunk.start_frame != cursor
+                or chunk.end_frame <= cursor
+                or item["start_sec"] != chunk.start_sec
+                or item["end_sec"] != chunk.end_sec
+            ):
+                raise ValueError("Inconsistent chunk identity or PCM boundaries")
+            cursor = chunk.end_frame
             langs.append(str(item.get("language") or ""))
             text = str(item.get("text") or "").strip()
             if text:
                 texts.append(text)
-            word_objs = [
-                WordTimestamp(
-                    text=str(w["text"]), start=float(w["start"]), end=float(w["end"])
-                )
-                for w in item.get("words") or []
-            ]
+            word_objs = []
+            if item.get("words"):
+                if not text:
+                    raise ValueError("Words without chunk text")
+                # Worker serializes absolute milliseconds using the rounded chunk start.
+                # Undo that offset before applying the actual PCM frame boundaries.
+                local = [
+                    dict(
+                        text=w["text"],
+                        start_time=round(w["start"] - chunk.start_sec, 3),
+                        end_time=round(w["end"] - chunk.start_sec, 3),
+                    )
+                    for w in item["words"]
+                ]
+                duration = (chunk.end_frame - chunk.start_frame) / SAMPLE_RATE
+                checked = primary_result(local, duration, allow_partial_alignment)
+                if checked is AlignmentFailure.OUT_OF_BOUNDS:
+                    # Do not turn a broken transcript/word association into a timing gap.
+                    build_segments_from_chunk(
+                        text,
+                        [
+                            WordTimestamp(w["text"], w["start"], w["end"])
+                            for w in item["words"]
+                        ],
+                        chunk.start_sec,
+                        chunk.end_sec,
+                    )
+                    segments.append(
+                        dict(
+                            id=len(segments),
+                            chunk=index,
+                            text=text,
+                            start=None,
+                            end=None,
+                            words=[],
+                            alignment_error=checked.value,
+                        )
+                    )
+                    partial = True
+                    continue
+                word_objs = absolute_words(chunk, checked, edits)
+            elif text and allow_partial_alignment:
+                raise ValueError("Missing primary alignment")
             if include_words:
                 words.extend(w.to_dict() for w in word_objs)
             built = build_segments_from_chunk(
@@ -642,11 +704,23 @@ class DualGPUDispatcher:
                 chunk_end=float(item["end_sec"]),
                 start_segment_id=len(segments),
             )
-            segments.extend(s.to_dict(include_words=include_words) for s in built)
+            for segment in built:
+                entry = segment.to_dict(include_words=include_words)
+                if allow_partial_alignment:
+                    entry["chunk"] = index
+                segments.append(entry)
+        if not chunks or round(cursor / SAMPLE_RATE, 3) != round(duration_sec, 3):
+            raise ValueError("Inconsistent decoded duration")
         lang = merge_languages(langs)
         elapsed = round(time.perf_counter() - t0, 3)
         result = {
             "model": self.settings.served_model_name,
+            "audio_clock": dict(
+                sample_rate=SAMPLE_RATE,
+                frames=cursor,
+                chunk_ends=[c.end_frame for c in chunks],
+                end_adjustments=edits,
+            ),
             "language": lang,
             "duration_sec": round(duration_sec, 3),
             "processing_time_sec": elapsed,
@@ -656,6 +730,17 @@ class DualGPUDispatcher:
             .strip(),
             "segments": segments,
         }
+        if allow_partial_alignment:
+            if partial and not words:
+                raise ValueError("Partial alignment requires at least one timed clip")
+            if not partial:
+                for segment in segments:
+                    del segment["chunk"]
+            result.update(
+                api_version="5.2",
+                capabilities={"partial_alignment": True},
+                alignment_status="partial" if partial else "full",
+            )
         if include_words:
             result["words"] = words
         return result
